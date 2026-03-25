@@ -1,0 +1,165 @@
+<!-- Success Banner -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 20px; text-align: center; border-radius: 8px; margin-bottom: 40px;">
+    <i class="fas fa-check-circle" style="font-size: 64px; margin-bottom: 20px;"></i>
+    <h1 style="font-size: 32px; font-weight: 700; margin: 0 0 10px 0;">Order Confirmed!</h1>
+    <p style="font-size: 16px; margin: 0;">Thank you for your purchase</p>
+</div>
+
+<div class="row">
+    <!-- Order Details -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 30px; color: #333;">Order Details</h2>
+
+            <!-- Order Number & Date -->
+            <div class="row" style="margin-bottom: 30px; border-bottom: 2px solid #f0f0f0; padding-bottom: 30px;">
+                <div class="col-md-6">
+                    <p style="color: #999; margin: 0 0 5px 0;">Order Number</p>
+                    <h4 style="margin: 0; color: #667eea; font-weight: 700; font-size: 18px;"><%= order.orderNo %></h4>
+                </div>
+                <div class="col-md-6">
+                    <p style="color: #999; margin: 0 0 5px 0;">Order Date</p>
+                    <h4 style="margin: 0; color: #333; font-weight: 600;"><%= new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></h4>
+                </div>
+            </div>
+
+            <!-- Order Status -->
+            <div style="background: #e8f5e9; border-left: 4px solid #28a745; padding: 15px; border-radius: 4px; margin-bottom: 30px;">
+                <p style="margin: 0; color: #2e7d32; font-weight: 600;">
+                    <i class="fas fa-info-circle"></i> Your order has been confirmed and will be processed soon. 
+                </p>
+            </div>
+
+            <!-- Items -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Items Ordered</h4>
+            <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; margin-bottom: 30px;">
+                <% if (typeof order !== 'undefined' && order.items && order.items.length) { %>
+                    <% order.items.forEach(item => { %>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f0f0;">
+                            <div>
+                                <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;"><%= item.productName %></h5>
+                                <p style="margin: 0; color: #999; font-size: 14px;">
+                                    Color: <%= item.color %> | Size: <%= item.size %> | Qty: <%= item.quantity %>
+                                </p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="margin: 0 0 5px 0; color: #999; font-size: 14px;">₹<%= item.price %> × <%= item.quantity %></p>
+                                <p style="margin: 0; font-weight: 600; color: #333; font-size: 16px;">₹<%= item.price * item.quantity %></p>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+
+            <!-- Delivery Address -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Delivery Address</h4>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 4px; margin-bottom: 30px;">
+                <p style="margin: 0 0 10px 0; color: #333; font-weight: 600;"><%= order.deliveryAddress.fullName %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.address %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.city %>, <%= order.deliveryAddress.state %> <%= order.deliveryAddress.zipCode %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.country %></p>
+                <p style="margin: 0; color: #666;"><i class="fas fa-phone"></i> <%= order.deliveryAddress.phone %></p>
+            </div>
+
+            <!-- Payment Info -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Payment Information</h4>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">Payment Method</span>
+                    <span style="color: #333; font-weight: 600;"><%= order.paymentMethod %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">Payment Status</span>
+                    <span style="color: #f39c12; font-weight: 600;"><%= order.paymentStatus %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #ddd;">
+                    <span style="color: #333; font-weight: 700;">Amount Paid</span>
+                    <span style="color: #667eea; font-weight: 700; font-size: 18px;">₹<%= order.totalPrice %></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display: flex; gap: 15px;">
+            <a href="/user/orders" class="btn btn-primary btn-lg" style="flex: 1; font-weight: 600;">
+                <i class="fas fa-list"></i> View All Orders
+            </a>
+            <a href="/user/home" class="btn btn-outline-primary btn-lg" style="flex: 1; font-weight: 600;">
+                <i class="fas fa-home"></i> Continue Shopping
+            </a>
+        </div>
+    </div>
+
+    <!-- Info Sidebar -->
+    <div class="col-lg-4">
+        <!-- What's Next -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                <i class="fas fa-clock" style="color: #667eea; margin-right: 8px;"></i>
+                What's Next?
+            </h4>
+
+            <div style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div style="width: 40px; height: 40px; background: #667eea; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">1</div>
+                    <div>
+                        <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;">Order Confirmed</h5>
+                        <p style="margin: 0; color: #999; font-size: 14px;">We've sent you confirmation details</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div style="width: 40px; height: 40px; background: #ddd; color: #999; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">2</div>
+                    <div>
+                        <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;">Processing</h5>
+                        <p style="margin: 0; color: #999; font-size: 14px;">Our team is preparing your order</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                    <div style="width: 40px; height: 40px; background: #ddd; color: #999; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">3</div>
+                    <div>
+                        <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;">Shipped</h5>
+                        <p style="margin: 0; color: #999; font-size: 14px;">Your order is on the way</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <div style="width: 40px; height: 40px; background: #ddd; color: #999; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">4</div>
+                    <div>
+                        <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;">Delivered</h5>
+                        <p style="margin: 0; color: #999; font-size: 14px;">Enjoy your purchase!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                <i class="fas fa-headset" style="color: #667eea; margin-right: 8px;"></i>
+                Need Help?
+            </h4>
+
+            <div style="margin-bottom: 15px;">
+                <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">Order Support</p>
+                <a href="#" style="color: #667eea; text-decoration: none; font-weight: 600;">Contact Us →</a>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">Track Your Order</p>
+                <a href="/user/order/<%= order._id %>" style="color: #667eea; text-decoration: none; font-weight: 600;">View Order Status →</a>
+            </div>
+
+            <div>
+                <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">Delivery Information</p>
+                <a href="#" style="color: #667eea; text-decoration: none; font-weight: 600;">Shipping Details →</a>
+            </div>
+        </div>
+
+        <!-- Print Receipt -->
+        <button onclick="window.print()" class="btn btn-outline-secondary btn-lg" style="width: 100%; font-weight: 600;">
+            <i class="fas fa-print"></i> Print Receipt
+        </button>
+    </div>
+</div>

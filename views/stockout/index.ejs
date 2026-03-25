@@ -1,0 +1,224 @@
+<div class="container-fluid">
+  <h2 class="mb-4">Stock Out</h2>
+  
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Reduce Inventory</h5>
+        </div>
+        <div class="card-body">
+          <form id="stockOutForm" action="/stockout" method="POST">
+            <div class="form-group">
+              <label for="category">Select Category</label>
+              <select class="form-control" id="category" required>
+                <option value="">Select Category</option>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category._id %>"><%= category.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="product">Select Product</label>
+              <select class="form-control" id="product" name="productId" required disabled>
+                <option value="">Select Product</option>
+              </select>
+            </div>
+            
+            <div id="productDetails" class="card mb-3 d-none">
+              <div class="card-body">
+                <h6 class="card-title">Product Details</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>Size:</strong> <span id="productSize"></span></p>
+                    <p><strong>Color:</strong> <span id="productColor"></span></p>
+                  </div>
+                  <div class="col-md-6">
+                    <p><strong>Price:</strong> ₹<span id="productPrice"></span></p>
+                    <p><strong>Available Quantity:</strong> <span id="productQuantity"></span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="quantity">Quantity to Remove</label>
+              <input type="number" class="form-control" id="quantity" name="quantity" min="1" required disabled>
+            </div>
+            
+            <div class="form-group">
+              <label for="stockOutDate">Stock Out Date</label>
+              <input type="date" class="form-control" id="stockOutDate" name="stockOutDate" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block" id="submitBtn" disabled>
+              <i class="fas fa-minus-circle mr-2"></i> Process Stock Out
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Instructions</h5>
+        </div>
+        <div class="card-body">
+          <ol>
+            <li>Select a category from the dropdown.</li>
+            <li>Choose a product from the available products list.</li>
+            <li>Review the product details displayed.</li>
+            <li>Enter the quantity you want to remove from inventory.</li>
+            <li>Select the date when the stock was removed (today or past date).</li>
+            <li>Click "Process Stock Out" to reduce the inventory.</li>
+          </ol>
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle mr-2"></i> Stock Out date cannot be a future date.
+          </div>
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle mr-2"></i> When stock reaches 0, the product will be marked as "Out of Stock".
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set max date for stock out date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stockOutDate').setAttribute('max', today);
+    document.getElementById('stockOutDate').value = today;
+    
+    const categorySelect = document.getElementById('category');
+    const productSelect = document.getElementById('product');
+    const quantityInput = document.getElementById('quantity');
+    const productDetails = document.getElementById('productDetails');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // When category is selected, fetch products
+    categorySelect.addEventListener('change', function() {
+      const categoryId = this.value;
+      
+      if (!categoryId) {
+        productSelect.innerHTML = '<option value="">Select Product</option>';
+        productSelect.disabled = true;
+        quantityInput.disabled = true;
+        productDetails.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+      }
+      
+      // Fetch products by category
+      fetch(`/stockout/products/${categoryId}`)
+        .then(response => response.json())
+        .then(products => {
+          let options = '<option value="">Select Product</option>';
+          
+          products.forEach(product => {
+            options += `<option value="${product._id}">${product.name} (${product.size}, ${product.color})</option>`;
+          });
+          
+          productSelect.innerHTML = options;
+          productSelect.disabled = false;
+          quantityInput.disabled = true;
+          productDetails.classList.add('d-none');
+          submitBtn.disabled = true;
+        })
+        .catch(error => {
+          console.error('Error fetching products:', error);
+          productSelect.innerHTML = '<option value="">Error loading products</option>';
+        });
+    });
+    
+    // When product is selected, fetch product details
+    productSelect.addEventListener('change', function() {
+      const productId = this.value;
+      
+      if (!productId) {
+        quantityInput.disabled = true;
+        productDetails.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+      }
+      
+      // Fetch product details
+      fetch(`/stockout/product-details/${productId}`)
+        .then(response => response.json())
+        .then(product => {
+          document.getElementById('productSize').textContent = product.size;
+          document.getElementById('productColor').textContent = product.color;
+          document.getElementById('productPrice').textContent = product.sellingPrice.toFixed(2);
+          document.getElementById('productQuantity').textContent = product.quantity;
+          
+          quantityInput.max = product.quantity;
+          quantityInput.value = '';
+          quantityInput.disabled = false;
+          productDetails.classList.remove('d-none');
+          submitBtn.disabled = true;
+        })
+        .catch(error => {
+          console.error('Error fetching product details:', error);
+          productDetails.classList.add('d-none');
+        });
+    });
+    
+    // Enable submit button when quantity is valid
+    quantityInput.addEventListener('input', function() {
+      const quantity = parseInt(this.value);
+      const maxQuantity = parseInt(this.max);
+      
+      if (quantity > 0 && quantity <= maxQuantity) {
+        submitBtn.disabled = false;
+      } else {
+        submitBtn.disabled = true;
+      }
+    });
+    
+    // Form validation
+    document.getElementById('stockOutForm').addEventListener('submit', function(e) {
+      const quantity = parseInt(quantityInput.value);
+      const maxQuantity = parseInt(quantityInput.max);
+      
+      if (quantity <= 0 || quantity > maxQuantity) {
+        e.preventDefault();
+        alert(`Please enter a valid quantity between 1 and ${maxQuantity}.`);
+      }
+    });
+  });
+</script>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-info text-white">
+        <h5 class="mb-0">Stock Out List</h5>
+      </div>
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <th>Product</th>
+            <th class="productPrice">Price</th>
+            <th>Quantity</th>
+          </thead>
+          <tbody class="product-list">
+            <% stockoutList.forEach(stockout => { %>
+              <tr>
+                <td class="productName"><%= stockout.product ? stockout.product.name : 'Product Not Available' %></td>
+                <td class="productPrice"><%= stockout.product ? stockout.product.price : 'N/A' %> ₹</td>
+                <td class="productQuantity"><%= stockout.quantity %></td>
+                <td><%= new Date(stockout.date).toLocaleDateString() %></td>
+                <td><%= stockout.performedBy ? stockout.performedBy.name : 'N/A' %></td>
+                <td>
+                  <span class="badge badge-danger">Stock Out</span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

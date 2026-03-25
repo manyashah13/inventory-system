@@ -1,0 +1,180 @@
+<div class="row">
+    <!-- Cart Items -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">Shopping Cart</h2>
+
+            <% if (typeof cart !== 'undefined' && cart.items && cart.items.length) { %>
+                <!-- Cart Items Table -->
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead style="background: #f8f9fa; border-top: 2px solid #ddd; border-bottom: 2px solid #ddd;">
+                            <tr>
+                                <th style="padding: 15px;">Product</th>
+                                <th style="padding: 15px; text-align: center;">Price</th>
+                                <th style="padding: 15px; text-align: center;">Quantity</th>
+                                <th style="padding: 15px; text-align: right;">Total</th>
+                                <th style="padding: 15px; text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% cart.items.forEach((item, index) => { %>
+                                <tr style="border-bottom: 1px solid #f0f0f0;">
+                                    <td style="padding: 15px;">
+                                        <div style="display: flex; gap: 15px;">
+                                            <div style="width: 80px; height: 80px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                                <img src="<%= item.product.image %>" style="width: 100%; height: 100%; object-fit: cover;">
+                                            </div>
+                                            <div>
+                                                <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;"><a href="/user/product/<%= item.product._id %>" style="text-decoration: none; color: inherit;"><%= item.product.name %></a></h5>
+                                                <p style="margin: 0; color: #999; font-size: 14px;"><%= item.product.color %></p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 15px; text-align: center; color: #667eea; font-weight: 600;">₹<%= item.price %></td>
+                                    <td style="padding: 15px; text-align: center;">
+                                        <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <button onclick="updateQty('<%= item.product._id %>', <%= item.quantity - 1 %>)" style="padding: 5px 8px; border: 1px solid #ddd; background: none; cursor: pointer; border-radius: 3px;">−</button>
+                                            <span style="width: 40px; text-align: center; font-weight: 600;"><%= item.quantity %></span>
+                                            <button onclick="updateQty('<%= item.product._id %>', <%= item.quantity + 1 %>)" style="padding: 5px 8px; border: 1px solid #ddd; background: none; cursor: pointer; border-radius: 3px;">+</button>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 15px; text-align: right; font-weight: 600; color: #333;">₹<%= item.price * item.quantity %></td>
+                                    <td style="padding: 15px; text-align: center;">
+                                        <button onclick="removeFromCart('<%= item.product._id %>')" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 16px;" title="Remove">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Continue Shopping -->
+                <div style="text-align: center; padding: 20px 0; border-top: 2px solid #f0f0f0;">
+                    <a href="/user/products" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            <% } else { %>
+                <!-- Empty Cart -->
+                <div style="text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-shopping-cart" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+                    <h3 style="color: #999; margin-bottom: 10px;">Your Cart is Empty</h3>
+                    <p style="color: #999; margin-bottom: 20px;">Add some products to get started!</p>
+                    <a href="/user/products" class="btn btn-primary btn-lg">
+                        <i class="fas fa-shopping-bag"></i> Start Shopping
+                    </a>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Cart Summary -->
+    <% if (typeof cart !== 'undefined' && cart.items && cart.items.length) { %>
+        <div class="col-lg-4">
+            <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 100px;">
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #333;">Order Summary</h3>
+
+                <!-- Subtotal -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;">
+                    <span style="color: #666;">Subtotal</span>
+                    <span style="font-weight: 600; color: #333;">₹<%= cart.totalPrice %></span>
+                </div>
+
+                <!-- Shipping -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;">
+                    <span style="color: #666;">Shipping</span>
+                    <span style="font-weight: 600; color: #28a745;">FREE</span>
+                </div>
+
+                <!-- Discount (Placeholder) -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;">
+                    <span style="color: #666;">Discount</span>
+                    <span style="font-weight: 600; color: #333;">₹0</span>
+                </div>
+
+                <!-- Total -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 30px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0;">
+                    <span style="font-weight: 700; font-size: 16px; color: #333;">Total</span>
+                    <span style="font-weight: 700; font-size: 20px; color: #667eea;">₹<%= cart.totalPrice %></span>
+                </div>
+
+                <!-- Checkout Button -->
+                <a href="/user/checkout" class="btn btn-primary btn-lg" style="width: 100%; font-weight: 600; font-size: 16px;">
+                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                </a>
+
+                <!-- Promo Code -->
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" placeholder="Enter promo code" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px; outline: none;">
+                        <button style="padding: 10px 15px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; color: #667eea;">Apply</button>
+                    </div>
+                </div>
+
+                <!-- Offers -->
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-top: 20px;">
+                    <h5 style="margin: 0 0 10px 0; color: #333; font-weight: 600; font-size: 14px;"><i class="fas fa-gift"></i> Offers & Deals</h5>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+                        <li style="margin-bottom: 5px;"><i class="fas fa-check" style="color: #28a745; margin-right: 5px;"></i> Free shipping on all orders</li>
+                        <li style="margin-bottom: 5px;"><i class="fas fa-check" style="color: #28a745; margin-right: 5px;"></i> 30-day return policy</li>
+                        <li><i class="fas fa-check" style="color: #28a745; margin-right: 5px;"></i> Secure payment options</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script>
+    function updateQty(productId, newQty) {
+        if (newQty <= 0) {
+            removeFromCart(productId);
+            return;
+        }
+
+        fetch('/user/cart/update/' + productId, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                quantity: newQty
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Error updating cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating cart');
+        });
+    }
+
+    function removeFromCart(productId) {
+        if (confirm('Are you sure you want to remove this item?')) {
+            fetch('/user/cart/remove/' + productId, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Error removing from cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error removing from cart');
+            });
+        }
+    }
+</script>

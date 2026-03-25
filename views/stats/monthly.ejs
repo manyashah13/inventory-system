@@ -1,0 +1,91 @@
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 mb-0 text-gray-800">Monthly Business Report</h2>
+    <form class="form-inline d-flex gap-2" method="GET" action="/stats/monthly">
+      <input type="month" name="month" class="form-control" value="<%= month %>">
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+
+  <div class="row">
+    <!-- Revenue -->
+    <div class="col-md-3 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Revenue</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800">₹<%= revenue.toLocaleString() %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Purchase Cost -->
+    <div class="col-md-3 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Purchase Cost</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800">₹<%= totalCostPrice.toLocaleString() %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profit/Loss -->
+    <div class="col-md-3 mb-4">
+      <div class="card border-left-<%= profit >= 0 ? 'success' : 'danger' %> shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-<%= profit >= 0 ? 'success' : 'danger' %> text-uppercase mb-1">Total Profit/Loss</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800">₹<%= profit.toLocaleString() %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Sold -->
+    <div class="col-md-3 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Products Sold</div>
+          <div class="h5 mb-0 font-weight-bold text-gray-800"><%= productsSold %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">Monthly Performance Summary</h6>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Reporting Month</td>
+              <td><%= new Date(month + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %></td>
+            </tr>
+            <tr>
+              <td>Total Sales Revenue</td>
+              <td class="text-primary font-weight-bold">₹<%= revenue.toLocaleString() %></td>
+            </tr>
+            <tr>
+              <td>Cost of Goods Sold (COGS)</td>
+              <td class="text-info">₹<%= totalCostPrice.toLocaleString() %></td>
+            </tr>
+            <tr>
+              <td>Gross Profit</td>
+              <td class="<%= profit >= 0 ? 'text-success' : 'text-danger' %> font-weight-bold">₹<%= profit.toLocaleString() %></td>
+            </tr>
+            <tr>
+              <td>Profit Margin</td>
+              <td><%= revenue > 0 ? ((profit / revenue) * 100).toFixed(2) : 0 %>%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

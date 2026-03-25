@@ -1,0 +1,32 @@
+<div id="ecomSidebar" class="ecom-sidebar">
+
+  <!-- Close Button -->
+  <div style="text-align:right; font-size:20px; cursor:pointer;" onclick="toggleSidebar()">
+    ✖
+  </div>
+
+  <!-- Menu Items -->
+  <ul style="list-style:none; padding:0; margin-top:20px;">
+
+    <li class="menu-item">Brands</li>
+    <li class="menu-item">Fresh Arrivals</li>
+    <li class="menu-item">My Orders</li>
+    <li class="menu-item">Categories</li>
+    <li class="menu-item">Return Policy</li>
+
+  </ul>
+
+</div>
+
+<!-- Overlay -->
+<div id="overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById("ecomSidebar");
+  const overlay = document.getElementById("overlay");
+
+  sidebar.classList.toggle("show");
+  overlay.classList.toggle("show");
+}
+</script>

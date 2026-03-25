@@ -1,0 +1,198 @@
+/* Custom CSS Variables for Dynamic Styling */
+:root {
+  --primary-color: #007bff;
+  --secondary-color: #6c757d;
+  --success-color: #28a745;
+  --danger-color: #dc3545;
+  --warning-color: #ffc107;
+  --info-color: #17a2b8;
+  --body-bg-color: #f8f9fa;
+  --sidebar-bg-color: #343a40;
+  --card-bg-color: #ffffff;
+  --text-color: #212529;
+  --sidebar-text-color: #ffffff;
+  --link-color: #007bff;
+  --btn-primary-bg: #007bff;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #6c757d;
+  --btn-secondary-text: #ffffff;
+  --font-family: Arial, sans-serif;
+  --font-size: 16px;
+  --sidebar-width: 250px;
+  --card-border-radius: 0.5rem;
+  --logo-max-width: 200px;
+  --logo-max-height: 60px;
+}
+
+/* Dynamic styling classes */
+.dynamic-body {
+  background-color: var(--body-bg-color) !important;
+  color: var(--text-color) !important;
+  font-family: var(--font-family) !important;
+  font-size: var(--font-size) !important;
+}
+
+.dynamic-sidebar {
+  background-color: var(--sidebar-bg-color) !important;
+  width: var(--sidebar-width) !important;
+}
+
+.dynamic-sidebar .nav-link {
+  color: var(--sidebar-text-color) !important;
+}
+
+.dynamic-sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dynamic-sidebar .nav-link.active {
+  background-color: var(--primary-color) !important;
+}
+
+.dynamic-card {
+  background-color: var(--card-bg-color) !important;
+  border-radius: var(--card-border-radius) !important;
+}
+
+.dynamic-btn-primary {
+  background-color: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
+}
+
+.dynamic-btn-secondary {
+  background-color: var(--btn-secondary-bg) !important;
+  border-color: var(--btn-secondary-bg) !important;
+  color: var(--btn-secondary-text) !important;
+}
+
+.dynamic-link {
+  color: var(--link-color) !important;
+}
+
+.dynamic-text-primary {
+  color: var(--primary-color) !important;
+}
+
+.dynamic-bg-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.dynamic-border-primary {
+  border-color: var(--primary-color) !important;
+}
+
+.dynamic-main-content {
+  margin-left: var(--sidebar-width) !important;
+}
+
+/* Style Settings Page Specific Styles */
+.color-input-group {
+  display: flex;
+  align-items: center;
+}
+
+.color-input-group input[type="color"] {
+  width: 50px;
+  height: 38px;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem 0 0 0.25rem;
+  border-right: none;
+  cursor: pointer;
+}
+
+.color-input-group input[type="text"] {
+  border-radius: 0 0.25rem 0.25rem 0;
+  background-color: #f8f9fa;
+}
+
+.preview-section {
+  padding: 1rem;
+  background-color: var(--body-bg-color);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.preview-card {
+  background-color: var(--card-bg-color);
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+/* Logo styling */
+.dynamic-logo {
+  max-width: var(--logo-max-width) !important;
+  max-height: var(--logo-max-height) !important;
+  width: auto;
+  height: auto;
+}
+
+/* Responsive adjustments for dynamic sidebar */
+@media (max-width: 1500px) {
+  .dynamic-main-content {
+    margin-left: 0 !important;
+  }
+  
+  .dynamic-sidebar {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    z-index: 1030;
+    width: var(--sidebar-width) !important;
+    height: 100vh;
+    transition: left 0.3s ease;
+  }
+  
+  .dynamic-sidebar.show {
+    left: 0;
+  }
+}
+
+/* Custom color picker styling */
+.form-control-color {
+  width: 3rem;
+  height: calc(1.5em + 0.75rem + 2px);
+  padding: 0.375rem;
+  border-radius: 0.25rem;
+  border: 1px solid #ced4da;
+  cursor: pointer;
+}
+
+.form-control-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color::-webkit-color-swatch {
+  border: none;
+  border-radius: 0.125rem;
+}
+
+/* Style settings form enhancements */
+.style-settings-form .card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.style-settings-form .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Live preview enhancements */
+.live-preview {
+  position: sticky;
+  top: 1rem;
+  z-index: 1020;
+}
+
+/* Custom range slider styling */
+.form-range::-webkit-slider-thumb {
+  background-color: var(--primary-color);
+}
+
+.form-range::-moz-range-thumb {
+  background-color: var(--primary-color);
+}
+
+/* Animation for style changes */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}

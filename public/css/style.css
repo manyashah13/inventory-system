@@ -1,0 +1,369 @@
+/* Modernized UI Styles */
+:root {
+  --primary-color: #4e73df;
+  --secondary-color: #858796;
+  --success-color: #1cc88a;
+  --info-color: #36b9cc;
+  --warning-color: #f6c23e;
+  --danger-color: #e74a3b;
+  --light-color: #f8f9fc;
+  --dark-color: #5a5c69;
+  --sidebar-bg: #4e73df;
+  --sidebar-dark-bg: #224abe;
+  --main-bg: #f8f9fc;
+  --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+  --sidebar-width: 240px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--main-bg);
+  color: #5a5c69;
+  font-size: 0.95rem;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: linear-gradient(180deg, var(--sidebar-bg) 10%, var(--sidebar-dark-bg) 100%);
+  color: #fff;
+  transition: all 0.3s ease;
+  z-index: 1030;
+  overflow-y: auto;
+}
+
+.sidebar-sticky {
+  padding: 1.5rem 0;
+}
+
+.sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  padding: 1rem 1.5rem;
+  margin: 0.2rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.15);
+  font-weight: 700;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar .nav-link i {
+  width: 1.5rem;
+  font-size: 1.1rem;
+  margin-right: 0.75rem;
+}
+
+/* Main Content Area */
+.main-content {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  width: calc(100% - var(--sidebar-width));
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Navbar inside main content */
+.navbar {
+  background-color: #fff !important;
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Cards */
+.card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.card-header {
+  background-color: #f8f9fc;
+  border-bottom: 1px solid #e3e6f0;
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+/* Buttons */
+.btn {
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 6px rgba(78, 115, 223, 0.2);
+}
+
+.btn-primary:hover {
+  background-color: #2e59d9;
+  border-color: #2653d4;
+  transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+
+/* Tables */
+.table {
+  color: #5a5c69;
+}
+
+.table thead th {
+  background-color: #f8f9fc;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-top: none;
+  padding: 1rem;
+}
+
+.table tbody td {
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+.img-thumbnail {
+  border-radius: 0.5rem;
+  padding: 0.15rem;
+  border: 1px solid #e3e6f0;
+}
+
+/* Badges */
+.badge {
+  padding: 0.45em 0.7em;
+  font-weight: 700;
+  border-radius: 0.35rem;
+}
+
+/* Stat Cards */
+.border-left-primary { border-left: 0.25rem solid var(--primary-color) !important; }
+.border-left-success { border-left: 0.25rem solid var(--success-color) !important; }
+.border-left-info { border-left: 0.25rem solid var(--info-color) !important; }
+.border-left-warning { border-left: 0.25rem solid var(--warning-color) !important; }
+.border-left-danger { border-left: 0.25rem solid var(--danger-color) !important; }
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+  .sidebar {
+    left: -100%;
+    width: 250px;
+    z-index: 1060;
+  }
+  
+  .sidebar.show {
+    left: 0;
+  }
+  
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 1055;
+    display: none;
+  }
+  
+  .sidebar-overlay.show {
+    display: block;
+  }
+}
+
+/* Custom for the buttons in the image */
+.btn-group-sm > .btn, .btn-sm {
+  min-width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* Ensure buttons with text have auto width */
+.btn-sm:not(:empty) {
+  min-width: fit-content;
+  padding: 0.5rem 1rem;
+}
+
+/* Auth Pages */
+.auth-page {
+  background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.auth-page .card {
+  border-radius: 1rem;
+  border: none;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 450px;
+}
+
+
+/* ========================= */
+/* E-COMMERCE UI (NEW) */
+/* ========================= */
+
+/* HEADER */
+.ecom-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+
+.ecom-left {
+  display: flex;
+  align-items: center;
+}
+
+.menu-icon {
+  font-size: 22px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+.logo {
+  font-weight: bold;
+}
+
+.ecom-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.search {
+  padding: 5px;
+  border: 1px solid #ccc;
+}
+
+/* SIDEBAR MENU (HIDDEN) */
+.ecom-sidebar {
+  position: fixed;
+  left: -260px;
+  top: 0;
+  width: 260px;
+  height: 100%;
+  background: white;
+  padding: 20px;
+  transition: 0.3s;
+  z-index: 2000;
+}
+
+.ecom-sidebar.show {
+  left: 0;
+}
+
+/* PRODUCT GRID */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  padding: 15px;
+}
+
+.product-card {
+  border: 1px solid #ddd;
+  padding: 10px;
+  background: white;
+}
+
+.product-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* PRICE */
+.price {
+  font-weight: bold;
+}
+
+.old-price {
+  text-decoration: line-through;
+  color: gray;
+  margin-left: 8px;
+}
+
+/* COLOR BOX */
+.color-box {
+  width: 20px;
+  height: 20px;
+  margin: 5px 0;
+}
+
+/* ICON BUTTONS */
+.icon-btn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* FOOTER */
+.ecom-footer {
+  background: #222;
+  color: white;
+  padding: 20px;
+}
+
+.ecom-footer p {
+  margin: 6px 0;
+}

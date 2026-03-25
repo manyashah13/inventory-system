@@ -1,0 +1,281 @@
+<div class="row">
+    <!-- Profile Form -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">My Profile</h2>
+
+            <!-- Profile Update Form -->
+            <form id="profileForm">
+                <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Personal Information</h4>
+
+                <div class="row g-3">
+                    <!-- Name -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Full Name *</label>
+                        <input type="text" id="name" name="name" value="<%= user.name %>" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Email *</label>
+                        <input type="email" id="email" name="email" value="<%= user.email %>" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" value="<%= user.phone || '' %>" placeholder="Enter phone number" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Address</label>
+                        <input type="text" id="address" name="address" value="<%= user.address || '' %>" placeholder="Street address" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- City -->
+                    <div class="col-md-4">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">City</label>
+                        <input type="text" id="city" name="city" value="<%= user.city || '' %>" placeholder="City" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- State -->
+                    <div class="col-md-4">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">State</label>
+                        <input type="text" id="state" name="state" value="<%= user.state || '' %>" placeholder="State" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- Zip Code -->
+                    <div class="col-md-4">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Zip Code</label>
+                        <input type="text" id="zipCode" name="zipCode" value="<%= user.zipCode || '' %>" placeholder="Postal code" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+
+                    <!-- Country -->
+                    <div class="col-md-12">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Country</label>
+                        <input type="text" id="country" name="country" value="<%= user.country || 'India' %>" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 30px; font-weight: 600;">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <hr style="margin: 40px 0;">
+
+            <!-- Change Password Section -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Change Password</h4>
+
+            <form id="passwordForm">
+                <div class="row g-3">
+                    <!-- Current Password -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Current Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="currentPassword" name="currentPassword" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px; padding-right: 40px;">
+                            <button type="button" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;" onclick="togglePasswordVisibility('currentPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- New Password -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">New Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="newPassword" name="newPassword" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px; padding-right: 40px;">
+                            <button type="button" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;" onclick="togglePasswordVisibility('newPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="col-md-6">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Confirm Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="confirmPassword" name="confirmPassword" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px; padding-right: 40px;">
+                            <button type="button" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;" onclick="togglePasswordVisibility('confirmPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Requirements -->
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-top: 20px; margin-bottom: 20px;">
+                    <p style="margin: 0 0 10px 0; font-weight: 600; color: #333; font-size: 14px;">Password Requirements:</p>
+                    <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #666;">
+                        <li>At least 6 characters long</li>
+                        <li>Cannot be the same as current password</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="font-weight: 600;">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Account Info -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                <i class="fas fa-user-circle"></i> Account Information
+            </h4>
+
+            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                <p style="margin: 0 0 5px 0; color: #999; font-size: 13px;">Email</p>
+                <p style="margin: 0; color: #333; font-weight: 500;"><%= user.email %></p>
+            </div>
+
+            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                <p style="margin: 0 0 5px 0; color: #999; font-size: 13px;">Role</p>
+                <p style="margin: 0; color: #333; font-weight: 500; text-transform: capitalize;">
+                    <i class="fas fa-badge"></i> <%= user.role %>
+                </p>
+            </div>
+
+            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                <p style="margin: 0 0 5px 0; color: #999; font-size: 13px;">Member Since</p>
+                <p style="margin: 0; color: #333; font-weight: 500;">
+                    <%= new Date(user.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                </p>
+            </div>
+
+            <div>
+                <p style="margin: 0 0 5px 0; color: #999; font-size: 13px;">Account Status</p>
+                <p style="margin: 0; color: #333; font-weight: 500;">
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i> Active
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Quick Actions</h4>
+
+            <a href="/user/orders" class="btn btn-outline-primary btn-lg" style="width: 100%; margin-bottom: 10px; font-weight: 600;">
+                <i class="fas fa-list"></i> My Orders
+            </a>
+
+            <a href="/user/wishlist" class="btn btn-outline-primary btn-lg" style="width: 100%; margin-bottom: 10px; font-weight: 600;">
+                <i class="far fa-heart"></i> My Wishlist
+            </a>
+
+            <a href="/user/cart" class="btn btn-outline-primary btn-lg" style="width: 100%; font-weight: 600;">
+                <i class="fas fa-shopping-cart"></i> Shopping Cart
+            </a>
+        </div>
+
+        <!-- Danger Zone -->
+        <div style="background: #ffebee; border: 1px solid #ffcdd2; border-radius: 8px; padding: 20px;">
+            <h5 style="margin: 0 0 15px 0; color: #c62828; font-weight: 700;">Danger Zone</h5>
+            <button onclick="deleteAccount()" class="btn btn-danger btn-lg" style="width: 100%; font-weight: 600;">
+                <i class="fas fa-trash"></i> Delete Account
+            </button>
+            <p style="margin: 10px 0 0 0; color: #d32f2f; font-size: 12px;">
+                This action cannot be undone
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(fieldId) {
+        const field = document.getElementById(fieldId);
+        field.type = field.type === 'password' ? 'text' : 'password';
+    }
+
+    // Update Profile Form
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            address: document.getElementById('address').value,
+            city: document.getElementById('city').value,
+            state: document.getElementById('state').value,
+            zipCode: document.getElementById('zipCode').value,
+            country: document.getElementById('country').value
+        };
+
+        fetch('/user/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    // location.reload();
+                } else {
+                    alert(data.message || 'Error updating profile');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating profile');
+            });
+    });
+
+    // Change Password Form
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (newPassword !== confirmPassword) {
+            alert('Passwords do not match');
+            return;
+        }
+
+        const formData = {
+            currentPassword: document.getElementById('currentPassword').value,
+            newPassword: newPassword,
+            confirmPassword: confirmPassword
+        };
+
+        fetch('/user/change-password', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password changed successfully!');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    alert(data.message || 'Error changing password');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error changing password');
+            });
+    });
+
+    function deleteAccount() {
+        if (confirm('Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.')) {
+            if (confirm('This is your last warning. Delete account?')) {
+                // TODO: Implement account deletion
+                alert('Account deletion is not yet implemented. Please contact support.');
+            }
+        }
+    }
+</script>

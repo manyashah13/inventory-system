@@ -1,0 +1,75 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <h1 class="h3">Add New User</h1>
+    </div>
+    <div class="col-md-6 text-md-end">
+      <a href="/admin" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Users
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <form action="/admin" method="POST">
+            <div class="mb-3">
+              <label for="name" class="form-label">Name</label>
+              <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="mb-3">
+              <label for="role" class="form-label">Role</label>
+              <select class="form-select" id="role" name="role">
+                <option value="admin">Admin</option>
+                <option value="superadmin">Super Admin</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="form-label">Permissions</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="category" name="permissions" value="category">
+                <label class="form-check-label" for="category">Categories</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="product" name="permissions" value="product">
+                <label class="form-check-label" for="product">Products</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="stockout" name="permissions" value="stockout">
+                <label class="form-check-label" for="stockout">Stock Out</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="stockin" name="permissions" value="stockin">
+                <label class="form-check-label" for="stockin">Stock In</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="history" name="permissions" value="history">
+                <label class="form-check-label" for="history">History</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="inventory" name="permissions" value="inventory">
+                <label class="form-check-label" for="inventory">Inventory</label>
+              </div>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <a href="/admin" class="btn btn-secondary me-md-2">Cancel</a>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Add User
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

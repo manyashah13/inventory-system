@@ -1,0 +1,52 @@
+<div class="auth-page">
+  <div class="card shadow-lg border-0">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <div class="display-6 fw-bold text-primary mb-2">Padmavati Selection</div>
+        <p class="text-muted">Admin Panel - Please login to access the dashboard.</p>
+      </div>
+
+      <form action="/auth/login" method="POST">
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Admin Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-envelope"></i>
+            </span>
+            <input type="email" id="email" name="email" class="form-control border-start-0 bg-light" placeholder="admin@example.com" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="password" class="form-label fw-semibold mb-0">Password</label>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input type="password" id="password" name="password" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-3 shadow-sm mt-2">
+          <i class="fas fa-sign-in-alt me-2"></i> Sign In to Admin Panel
+        </button>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4 gap-2">
+          <div class="col-6">
+            <a href="/user/products" class="btn btn-outline-secondary w-100 py-2">
+              <i class="fas fa-shopping-bags me-2"></i> Browse Store
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="/auth/login" class="btn btn-outline-success w-100 py-2">
+              <i class="fas fa-user me-2"></i> User Login
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+    <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">My Orders</h2>
+
+    <!-- Filter -->
+    <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #f0f0f0;">
+        <form action="/user/orders" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <select name="status" onchange="this.form.submit()" style="padding: 10px 15px; border: 1px solid #ddd; border-radius: 4px; outline: none;">
+                <option value="">All Orders</option>
+                <% if (typeof statuses !== 'undefined') { %>
+                    <% statuses.forEach(status => { %>
+                        <option value="<%= status %>" <%= selectedStatus === status ? 'selected' : '' %>><%= status %></option>
+                    <% }); %>
+                <% } %>
+            </select>
+        </form>
+    </div>
+
+    <!-- Orders Table -->
+    <% if (typeof orders !== 'undefined' && orders.length) { %>
+        <div class="table-responsive">
+            <table class="table" style="margin-bottom: 0;">
+                <thead style="background: #f8f9fa; border-top: 2px solid #ddd; border-bottom: 2px solid #ddd;">
+                    <tr>
+                        <th style="padding: 15px;">Order #</th>
+                        <th style="padding: 15px;">Date</th>
+                        <th style="padding: 15px;">Items</th>
+                        <th style="padding: 15px; text-align: right;">Amount</th>
+                        <th style="padding: 15px;">Status</th>
+                        <th style="padding: 15px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(order => { %>
+                        <tr style="border-bottom: 1px solid #f0f0f0;">
+                            <td style="padding: 15px;">
+                                <a href="/user/order/<%= order._id %>" style="color: #667eea; text-decoration: none; font-weight: 600;">
+                                    <%= order.orderNo %>
+                                </a>
+                            </td>
+                            <td style="padding: 15px; color: #666;">
+                                <%= new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                            </td>
+                            <td style="padding: 15px; color: #666;">
+                                <%= order.totalItems %> item<%= order.totalItems > 1 ? 's' : '' %>
+                            </td>
+                            <td style="padding: 15px; text-align: right; font-weight: 600; color: #333;">
+                                ₹<%= order.totalPrice %>
+                            </td>
+                            <td style="padding: 15px;">
+                                <% 
+                                    let statusColor = '#999';
+                                    if (order.status === 'Delivered') statusColor = '#28a745';
+                                    else if (order.status === 'Cancelled') statusColor = '#dc3545';
+                                    else if (order.status === 'Shipped') statusColor = '#3498db';
+                                    else if (order.status === 'Processing') statusColor = '#f39c12';
+                                %>
+                                <span style="background: <%= statusColor %>20; color: <%= statusColor %>; padding: 5px 10px; border-radius: 4px; font-weight: 600; font-size: 13px;">
+                                    <%= order.status %>
+                                </span>
+                            </td>
+                            <td style="padding: 15px; text-align: center;">
+                                <a href="/user/order/<%= order._id %>" class="btn btn-sm btn-outline-primary" style="font-size: 12px;">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <% if (totalPages > 1) { %>
+            <nav aria-label="Page navigation" style="margin-top: 30px;">
+                <ul class="pagination justify-content-center">
+                    <% if (currentPage > 1) { %>
+                        <li class="page-item">
+                            <a class="page-link" href="/user/orders?page=1<%= selectedStatus ? '&status=' + selectedStatus : '' %>">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="/user/orders?page=<%= currentPage - 1 %><%= selectedStatus ? '&status=' + selectedStatus : '' %>">Previous</a>
+                        </li>
+                    <% } %>
+
+                    <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
+                        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                            <a class="page-link" href="/user/orders?page=<%= i %><%= selectedStatus ? '&status=' + selectedStatus : '' %>"><%= i %></a>
+                        </li>
+                    <% } %>
+
+                    <% if (currentPage < totalPages) { %>
+                        <li class="page-item">
+                            <a class="page-link" href="/user/orders?page=<%= currentPage + 1 %><%= selectedStatus ? '&status=' + selectedStatus : '' %>">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="/user/orders?page=<%= totalPages %><%= selectedStatus ? '&status=' + selectedStatus : '' %>">Last</a>
+                        </li>
+                    <% } %>
+                </ul>
+            </nav>
+        <% } %>
+    <% } else { %>
+        <!-- No Orders -->
+        <div style="text-align: center; padding: 60px 20px;">
+            <i class="fas fa-inbox" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
+            <h3 style="color: #999; margin-bottom: 10px;">No Orders Yet</h3>
+            <p style="color: #999; margin-bottom: 20px;">You haven't placed any orders yet. Start shopping now!</p>
+            <a href="/user/products" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag"></i> Continue Shopping
+            </a>
+        </div>
+    <% } %>
+</div>

@@ -1,0 +1,411 @@
+<%- include('../partials/messages') %>
+
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-palette"></i> Website Style Settings</h1>
+    <div>
+
+      <button type="button" class="btn btn-primary" onclick="previewStyles()">
+        <i class="fas fa-eye"></i> Preview
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="resetStyles()">
+        <i class="fas fa-undo"></i> Reset to Default
+      </button>
+
+    </div>
+  </div>
+
+  <form action="/style/settings" method="POST" enctype="multipart/form-data" id="styleForm">
+    <div class="row">
+      <!-- Logo Section -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-image"></i> Logo Settings</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="logo" class="form-label">Upload Logo</label>
+              <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+              <small class="text-muted">Recommended size: 150x50px, Max size: 2MB</small>
+            </div>
+            <% if (settings.logoPath) { %>
+            <div class="mb-3">
+              <p>Current Logo:</p>
+              <img src="<%= settings.logoPath %>" alt="Current Logo" style="max-width: 150px; max-height: 50px;">
+            </div>
+            <% } %>
+            <div class="row">
+              <div class="col-md-6">
+                <label for="logoWidth" class="form-label">Logo Width (px)</label>
+                <input type="number" class="form-control" id="logoWidth" name="logoWidth" value="<%= settings.logoWidth %>">
+              </div>
+              <div class="col-md-6">
+                <label for="logoHeight" class="form-label">Logo Height (px)</label>
+                <input type="number" class="form-control" id="logoHeight" name="logoHeight" value="<%= settings.logoHeight %>">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography Section -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-font"></i> Typography</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="fontFamily" class="form-label">Font Family</label>
+              <select class="form-select" id="fontFamily" name="fontFamily">
+                <option value="Arial, sans-serif" <%= settings.fontFamily === 'Arial, sans-serif' ? 'selected' : '' %>>Arial</option>
+                <option value="'Helvetica Neue', Helvetica, sans-serif" <%= settings.fontFamily === 'Helvetica Neue, Helvetica, sans-serif' ? 'selected' : '' %>>Helvetica</option>
+                <option value="'Times New Roman', Times, serif" <%= settings.fontFamily === 'Times New Roman, Times, serif' ? 'selected' : '' %>>Times New Roman</option>
+                <option value="Georgia, serif" <%= settings.fontFamily === 'Georgia, serif' ? 'selected' : '' %>>Georgia</option>
+                <option value="'Courier New', Courier, monospace" <%= settings.fontFamily === 'Courier New, Courier, monospace' ? 'selected' : '' %>>Courier New</option>
+                <option value="Verdana, sans-serif" <%= settings.fontFamily === 'Verdana, sans-serif' ? 'selected' : '' %>>Verdana</option>
+                <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" <%= settings.fontFamily === 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' ? 'selected' : '' %>>Segoe UI</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="fontSize" class="form-label">Base Font Size</label>
+              <select class="form-select" id="fontSize" name="fontSize">
+                <option value="14px" <%= settings.fontSize === '14px' ? 'selected' : '' %>>14px</option>
+                <option value="15px" <%= settings.fontSize === '15px' ? 'selected' : '' %>>15px</option>
+                <option value="16px" <%= settings.fontSize === '16px' ? 'selected' : '' %>>16px</option>
+                <option value="17px" <%= settings.fontSize === '17px' ? 'selected' : '' %>>17px</option>
+                <option value="18px" <%= settings.fontSize === '18px' ? 'selected' : '' %>>18px</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="cardBorderRadius" class="form-label">Card Border Radius</label>
+              <select class="form-select" id="cardBorderRadius" name="cardBorderRadius">
+                <option value="0rem" <%= settings.cardBorderRadius === '0rem' ? 'selected' : '' %>>Square (0rem)</option>
+                <option value="0.25rem" <%= settings.cardBorderRadius === '0.25rem' ? 'selected' : '' %>>Small (0.25rem)</option>
+                <option value="0.5rem" <%= settings.cardBorderRadius === '0.5rem' ? 'selected' : '' %>>Medium (0.5rem)</option>
+                <option value="1rem" <%= settings.cardBorderRadius === '1rem' ? 'selected' : '' %>>Large (1rem)</option>
+                <option value="1.5rem" <%= settings.cardBorderRadius === '1.5rem' ? 'selected' : '' %>>Extra Large (1.5rem)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Settings -->
+    <div class="row">
+      <!-- Primary Colors -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-paint-brush"></i> Primary Colors</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="primaryColor" class="form-label">Primary Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="primaryColor" name="primaryColor" value="<%= settings.primaryColor %>">
+                  <input type="text" class="form-control" value="<%= settings.primaryColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="secondaryColor" class="form-label">Secondary Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="secondaryColor" name="secondaryColor" value="<%= settings.secondaryColor %>">
+                  <input type="text" class="form-control" value="<%= settings.secondaryColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="successColor" class="form-label">Success Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="successColor" name="successColor" value="<%= settings.successColor %>">
+                  <input type="text" class="form-control" value="<%= settings.successColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="dangerColor" class="form-label">Danger Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="dangerColor" name="dangerColor" value="<%= settings.dangerColor %>">
+                  <input type="text" class="form-control" value="<%= settings.dangerColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="warningColor" class="form-label">Warning Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="warningColor" name="warningColor" value="<%= settings.warningColor %>">
+                  <input type="text" class="form-control" value="<%= settings.warningColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="infoColor" class="form-label">Info Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="infoColor" name="infoColor" value="<%= settings.infoColor %>">
+                  <input type="text" class="form-control" value="<%= settings.infoColor %>" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Background & Text Colors -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-fill-drip"></i> Background & Text Colors</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="bodyBgColor" class="form-label">Body Background</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="bodyBgColor" name="bodyBgColor" value="<%= settings.bodyBgColor %>">
+                  <input type="text" class="form-control" value="<%= settings.bodyBgColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="sidebarBgColor" class="form-label">Sidebar Background</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="sidebarBgColor" name="sidebarBgColor" value="<%= settings.sidebarBgColor %>">
+                  <input type="text" class="form-control" value="<%= settings.sidebarBgColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="cardBgColor" class="form-label">Card Background</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="cardBgColor" name="cardBgColor" value="<%= settings.cardBgColor %>">
+                  <input type="text" class="form-control" value="<%= settings.cardBgColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="textColor" class="form-label">Text Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="textColor" name="textColor" value="<%= settings.textColor %>">
+                  <input type="text" class="form-control" value="<%= settings.textColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="sidebarTextColor" class="form-label">Sidebar Text Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="sidebarTextColor" name="sidebarTextColor" value="<%= settings.sidebarTextColor %>">
+                  <input type="text" class="form-control" value="<%= settings.sidebarTextColor %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="linkColor" class="form-label">Link Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="linkColor" name="linkColor" value="<%= settings.linkColor %>">
+                  <input type="text" class="form-control" value="<%= settings.linkColor %>" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Button Colors -->
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-square"></i> Primary Button</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="btnPrimaryBg" class="form-label">Background Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="btnPrimaryBg" name="btnPrimaryBg" value="<%= settings.btnPrimaryBg %>">
+                  <input type="text" class="form-control" value="<%= settings.btnPrimaryBg %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="btnPrimaryText" class="form-label">Text Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="btnPrimaryText" name="btnPrimaryText" value="<%= settings.btnPrimaryText %>">
+                  <input type="text" class="form-control" value="<%= settings.btnPrimaryText %>" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-square"></i> Secondary Button</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="btnSecondaryBg" class="form-label">Background Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="btnSecondaryBg" name="btnSecondaryBg" value="<%= settings.btnSecondaryBg %>">
+                  <input type="text" class="form-control" value="<%= settings.btnSecondaryBg %>" readonly>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="btnSecondaryText" class="form-label">Text Color</label>
+                <div class="input-group">
+                  <input type="color" class="form-control form-control-color" id="btnSecondaryText" name="btnSecondaryText" value="<%= settings.btnSecondaryText %>">
+                  <input type="text" class="form-control" value="<%= settings.btnSecondaryText %>" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Settings -->
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-ruler-horizontal"></i> Layout Settings</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="sidebarWidth" class="form-label">Sidebar Width (px)</label>
+              <input type="range" class="form-range" id="sidebarWidth" name="sidebarWidth" min="200" max="400" value="<%= settings.sidebarWidth %>" oninput="updateSidebarWidth(this.value)">
+              <small class="text-muted">Current: <span id="sidebarWidthValue"><%= settings.sidebarWidth %></span>px</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Section -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5><i class="fas fa-eye"></i> Live Preview</h5>
+          </div>
+          <div class="card-body">
+            <div class="preview-section mb-3">
+              <button class="btn btn-primary me-2">Primary Button</button>
+              <button class="btn btn-secondary me-2">Secondary Button</button>
+              <a href="#" class="me-2">Sample Link</a>
+            </div>
+            <div class="preview-card card mb-3">
+              <div class="card-body">
+                <h6 class="card-title">Sample Card</h6>
+                <p class="card-text">This is how your cards will look with the selected styles.</p>
+              </div>
+            </div>
+            <div class="alert alert-success mb-0">Success Alert Preview</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex justify-content-end gap-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="window.location.reload()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Reset Modal -->
+<div class="modal fade" id="resetModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Reset to Default Styles</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to reset all style settings to their default values? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form action="/style/settings/reset" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-danger">Reset to Default</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Live preview functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Add event listeners to color inputs
+  const colorInputs = document.querySelectorAll('input[type="color"]');
+  colorInputs.forEach(input => {
+    input.addEventListener('input', updatePreview);
+  });
+  
+  // Add event listeners to select inputs
+  const selectInputs = document.querySelectorAll('select');
+  selectInputs.forEach(select => {
+    select.addEventListener('change', updatePreview);
+  });
+  
+  // Add event listeners to text inputs
+  const textInputs = document.querySelectorAll('input[type="text"]:not([readonly])');
+  textInputs.forEach(input => {
+    input.addEventListener('input', updatePreview);
+  });
+});
+
+function updatePreview() {
+  const root = document.documentElement;
+  
+  // Update CSS variables
+  root.style.setProperty('--primary-color', document.getElementById('primaryColor').value);
+  root.style.setProperty('--secondary-color', document.getElementById('secondaryColor').value);
+  root.style.setProperty('--success-color', document.getElementById('successColor').value);
+  root.style.setProperty('--danger-color', document.getElementById('dangerColor').value);
+  root.style.setProperty('--warning-color', document.getElementById('warningColor').value);
+  root.style.setProperty('--info-color', document.getElementById('infoColor').value);
+  root.style.setProperty('--body-bg-color', document.getElementById('bodyBgColor').value);
+  root.style.setProperty('--sidebar-bg-color', document.getElementById('sidebarBgColor').value);
+  root.style.setProperty('--card-bg-color', document.getElementById('cardBgColor').value);
+  root.style.setProperty('--text-color', document.getElementById('textColor').value);
+  root.style.setProperty('--sidebar-text-color', document.getElementById('sidebarTextColor').value);
+  root.style.setProperty('--link-color', document.getElementById('linkColor').value);
+  root.style.setProperty('--btn-primary-bg', document.getElementById('btnPrimaryBg').value);
+  root.style.setProperty('--btn-primary-text', document.getElementById('btnPrimaryText').value);
+  root.style.setProperty('--btn-secondary-bg', document.getElementById('btnSecondaryBg').value);
+  root.style.setProperty('--btn-secondary-text', document.getElementById('btnSecondaryText').value);
+  root.style.setProperty('--font-family', document.getElementById('fontFamily').value);
+  root.style.setProperty('--font-size', document.getElementById('fontSize').value);
+  root.style.setProperty('--card-border-radius', document.getElementById('cardBorderRadius').value);
+}
+
+function updateSidebarWidth(value) {
+  document.getElementById('sidebarWidthValue').textContent = value;
+  document.documentElement.style.setProperty('--sidebar-width', value + 'px');
+}
+
+function previewStyles() {
+  updatePreview();
+  alert('Preview updated! Scroll down to see the preview section.');
+}
+
+function resetStyles() {
+  const modal = new bootstrap.Modal(document.getElementById('resetModal'));
+  modal.show();
+}
+
+// Sync color inputs with text inputs
+document.querySelectorAll('input[type="color"]').forEach(colorInput => {
+  const textInput = colorInput.parentElement.querySelector('input[type="text"]');
+  colorInput.addEventListener('input', function() {
+    textInput.value = this.value;
+  });
+});
+</script>

@@ -1,0 +1,215 @@
+<div class="row">
+    <!-- Checkout Form -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">Checkout</h2>
+
+            <form id="checkoutForm">
+                <!-- Delivery Address Section -->
+                <div style="margin-bottom: 40px;">
+                    <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                        <i class="fas fa-map-marker-alt" style="color: #667eea; margin-right: 10px;"></i>
+                        Delivery Address
+                    </h4>
+
+                    <div class="row g-3">
+                        <!-- Full Name -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Full Name *</label>
+                            <input type="text" name="fullName" value="<%= user.name %>" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Email *</label>
+                            <input type="email" name="email" value="<%= user.email %>" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Phone Number *</label>
+                            <input type="tel" name="phone" placeholder="10 digit mobile number" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Address *</label>
+                            <input type="text" name="address" placeholder="Street address" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">City *</label>
+                            <input type="text" name="city" placeholder="City" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-md-4">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">State *</label>
+                            <input type="text" name="state" placeholder="State" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Zip Code -->
+                        <div class="col-md-4">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Zip Code *</label>
+                            <input type="text" name="zipCode" placeholder="Postal code" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Country -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Country *</label>
+                            <input type="text" name="country" value="India" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div style="margin-bottom: 40px; border-top: 2px solid #f0f0f0; padding-top: 30px;">
+                    <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                        <i class="fas fa-credit-card" style="color: #667eea; margin-right: 10px;"></i>
+                        Payment Method
+                    </h4>
+
+                    <% if (typeof paymentMethods !== 'undefined' && paymentMethods.length) { %>
+                        <% paymentMethods.forEach(method => { %>
+                            <div style="margin-bottom: 15px;">
+                                <label style="display: flex; align-items: center; padding: 15px; border: 2px solid #ddd; border-radius: 4px; cursor: pointer; transition: 0.3s;">
+                                    <input type="radio" name="paymentMethod" value="<%= method %>" <%= method === 'Cash on Delivery' ? 'checked' : '' %> style="margin-right: 12px; cursor: pointer;">
+                                    <span style="flex: 1; font-weight: 500; color: #333;"><%= method %></span>
+                                    <% if (method === 'Cash on Delivery') { %>
+                                        <span style="background: #e8f5e9; color: #2e7d32; padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: 600;">Recommended</span>
+                                    <% } %>
+                                </label>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div style="margin-bottom: 30px; padding: 15px; background: #f8f9fa; border-radius: 4px;">
+                    <label style="display: flex; align-items: flex-start; cursor: pointer;">
+                        <input type="checkbox" id="acceptTerms" required style="margin-right: 12px; margin-top: 3px; cursor: pointer;">
+                        <span style="color: #666; font-size: 14px;">
+                            I agree to the <a href="#" style="color: #667eea; text-decoration: none;">Terms & Conditions</a> and <a href="#" style="color: #667eea; text-decoration: none;">Privacy Policy</a>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Place Order Button -->
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; font-weight: 600; font-size: 16px;">
+                    <i class="fas fa-check-circle"></i> Place Order
+                </button>
+
+                <a href="/user/cart" class="btn btn-outline-secondary btn-lg" style="width: 100%; font-weight: 600; font-size: 16px; margin-top: 10px;">
+                    <i class="fas fa-arrow-left"></i> Back to Cart
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Summary (Sticky) -->
+    <div class="col-lg-4">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 100px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #333;">Order Summary</h3>
+
+            <!-- Items -->
+            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 20px;">
+                <% if (typeof cart !== 'undefined' && cart.items && cart.items.length) { %>
+                    <% cart.items.forEach(item => { %>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                            <div>
+                                <p style="margin: 0 0 3px 0; color: #333; font-weight: 500; font-size: 14px;"><%= item.product.name %></p>
+                                <p style="margin: 0; color: #999; font-size: 12px;">Qty: <%= item.quantity %></p>
+                            </div>
+                            <span style="font-weight: 600; color: #333;">₹<%= item.price * item.quantity %></span>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+
+            <!-- Pricing Breakdown -->
+            <div style="margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">Subtotal</span>
+                    <span style="color: #333; font-weight: 600;">₹<%= cart.totalPrice %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">Shipping</span>
+                    <span style="color: #28a745; font-weight: 600;">FREE</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #666;">Discount</span>
+                    <span style="color: #333; font-weight: 600;">₹0</span>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-top: 2px solid #f0f0f0;">
+                <span style="font-weight: 700; font-size: 16px; color: #333;">Total</span>
+                <span style="font-weight: 700; font-size: 20px; color: #667eea;">₹<%= cart.totalPrice %></span>
+            </div>
+
+            <!-- Info -->
+            <div style="background: #e3f2fd; padding: 12px; border-radius: 4px; margin-top: 20px; font-size: 13px; color: #1565c0;">
+                <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                We'll send you a confirmation email with your order details.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Validate form
+        if (!document.getElementById('acceptTerms').checked) {
+            alert('Please accept the terms and conditions');
+            return;
+        }
+
+        const formData = {
+            fullName: document.querySelector('[name="fullName"]').value,
+            email: document.querySelector('[name="email"]').value,
+            phone: document.querySelector('[name="phone"]').value,
+            address: document.querySelector('[name="address"]').value,
+            city: document.querySelector('[name="city"]').value,
+            state: document.querySelector('[name="state"]').value,
+            zipCode: document.querySelector('[name="zipCode"]').value,
+            country: document.querySelector('[name="country"]').value,
+            paymentMethod: document.querySelector('[name="paymentMethod"]:checked').value
+        };
+
+        // Show loading
+        const btn = event.target.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+
+        // Submit checkout
+        fetch('/user/checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to order confirmation
+                window.location.href = data.redirectUrl;
+            } else {
+                alert(data.message || 'Error processing order');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error processing order');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    });
+</script>

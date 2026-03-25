@@ -1,0 +1,152 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <h1 class="h3">User Management</h1>
+    </div>
+    <div class="col-md-6 text-md-end">
+      <a href="/admin/add" class="btn btn-primary">
+        <i class="fas fa-plus-circle"></i> Add New User
+      </a>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Permissions</th>
+              <th>Created At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length > 0) { %>
+              <% users.forEach(user => { %>
+                <tr>
+                  <td><%= user.name %></td>
+                  <td><%= user.email %></td>
+                  <td><span class="badge bg-<%= user.role === 'superadmin' ? 'danger' : 'primary' %>"><%= user.role %></span></td>
+                  <td>
+                    <% if (user.permissions) { %>
+                      <% if (user.permissions.category) { %><span class="badge bg-info me-1">Categories</span><% } %>
+                      <% if (user.permissions.product) { %><span class="badge bg-info me-1">Products</span><% } %>
+                      <% if (user.permissions.stockout) { %><span class="badge bg-info me-1">Stock Out</span><% } %>
+                      <% if (user.permissions.stockin) { %><span class="badge bg-info me-1">Stock In</span><% } %>
+                      <% if (user.permissions.history) { %><span class="badge bg-info me-1">History</span><% } %>
+                      <% if (user.permissions.inventory) { %><span class="badge bg-info me-1">Inventory</span><% } %>
+                    <% } %>
+                  </td>
+                  <td><%= new Date(user.createdAt).toLocaleDateString() %></td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="/admin/edit/<%= user._id %>" class="btn btn-sm btn-primary" title="Edit User">
+                        <i class="fas fa-edit"></i> Edit
+                      </a>
+                      <a href="/admin/delete/<%= user._id %>" class="btn btn-sm btn-danger" title="Delete User">
+                        <i class="fas fa-trash"></i> Delete
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center">No users found</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteUserModalLabel">Delete User</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete user <span id="delete-user-name" class="fw-bold"></span>?</p>
+        <p class="text-danger">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteUserForm" method="POST">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Edit User Modal
+    const editUserBtns = document.querySelectorAll('.edit-user-btn');
+    const editUserForm = document.getElementById('editUserForm');
+    
+    editUserBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const userId = this.getAttribute('data-id');
+        const name = this.getAttribute('data-name');
+        const email = this.getAttribute('data-email');
+        const role = this.getAttribute('data-role');
+        const category = this.getAttribute('data-category') === 'true';
+        const product = this.getAttribute('data-product') === 'true';
+        const stockout = this.getAttribute('data-stockout') === 'true';
+        const history = this.getAttribute('data-history') === 'true';
+        const inventory = this.getAttribute('data-inventory') === 'true';
+        
+        // Set form action with PUT method
+        editUserForm.setAttribute('action', `/admin/${userId}?_method=PUT`);
+        
+        // Set form values
+        document.getElementById('edit-name').value = name;
+        document.getElementById('edit-email').value = email;
+        document.getElementById('edit-password').value = '';
+        document.getElementById('edit-role').value = role;
+        
+        // Set checkboxes
+        document.getElementById('edit-category').checked = category;
+        document.getElementById('edit-product').checked = product;
+        document.getElementById('edit-stockout').checked = stockout;
+        document.getElementById('edit-history').checked = history;
+        document.getElementById('edit-inventory').checked = inventory;
+      });
+    });
+    
+    // Delete User Modal
+    const deleteUserBtns = document.querySelectorAll('.delete-user-btn');
+    const deleteUserForm = document.getElementById('deleteUserForm');
+    const deleteUserName = document.getElementById('delete-user-name');
+    
+    deleteUserBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const userId = this.getAttribute('data-id');
+        const name = this.getAttribute('data-name');
+        
+        // Set form action with DELETE method
+        deleteUserForm.setAttribute('action', `/admin/${userId}?_method=DELETE`);
+        
+        // Set user name in confirmation message
+        deleteUserName.textContent = name;
+      });
+    });
+  });
+</script>

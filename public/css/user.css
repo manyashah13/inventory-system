@@ -1,0 +1,14 @@
+body {
+  font-family: Arial;
+  padding: 20px;
+}
+
+nav a {
+  margin-right: 10px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+div {
+  border-radius: 8px;
+}

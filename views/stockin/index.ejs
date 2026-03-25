@@ -1,0 +1,191 @@
+<div class="container-fluid">
+  <h2 class="mb-4">Stock In</h2>
+  
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Add Inventory</h5>
+        </div>
+        <div class="card-body">
+          <form id="stockInForm" action="/stockin" method="POST">
+            <div class="form-group mb-3">
+              <label for="category">Select Category</label>
+              <select class="form-control" id="category" required>
+                <option value="">Select Category</option>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category._id %>"><%= category.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+            <div class="form-group mb-3">
+              <label for="product">Select Product</label>
+              <select class="form-control" id="product" name="productId" required disabled>
+                <option value="">Select Product</option>
+              </select>
+            </div>
+            
+            <div id="productDetails" class="card mb-3 d-none">
+              <div class="card-body">
+                <h6 class="card-title">Product Details</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <p><strong>Size:</strong> <span id="productSize"></span></p>
+                    <p><strong>Color:</strong> <span id="productColor"></span></p>
+                  </div>
+                  <div class="col-md-6">
+                    <p><strong>Cost Price:</strong> ₹<span id="productPrice"></span></p>
+                    <p><strong>Current Quantity:</strong> <span id="productQuantity"></span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="form-group mb-3">
+              <label for="quantity">Quantity to Add</label>
+              <input type="number" class="form-control" id="quantity" name="quantity" min="1" required disabled>
+              <small class="form-text text-muted">Enter the number of units to add to inventory</small>
+            </div>
+            
+            <div class="form-group mb-3">
+              <label for="stockInDate">Stock In Date</label>
+              <input type="date" class="form-control" id="stockInDate" name="stockInDate" required>
+              <small class="form-text text-muted">Date when stock was received (today or past date)</small>
+            </div>
+            
+            <button type="submit" class="btn btn-success" id="submitBtn" disabled>
+              <i class="fas fa-plus-circle mr-2"></i> Process Stock In
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Instructions</h5>
+        </div>
+        <div class="card-body">
+          <h6>How to Add Stock:</h6>
+          <ol>
+            <li>Select the product category.</li>
+            <li>Choose the specific product to add stock to.</li>
+            <li>Enter the quantity you want to add to inventory.</li>
+            <li>Select the date when the stock was received (today or past date).</li>
+            <li>Click "Process Stock In" to increase the inventory.</li>
+          </ol>
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle mr-2"></i> Stock In date cannot be a future date.
+          </div>
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle mr-2"></i> Products with 0 quantity will be marked as "Available" after stock in.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set max date for stock in date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stockInDate').setAttribute('max', today);
+    document.getElementById('stockInDate').value = today;
+    
+    const categorySelect = document.getElementById('category');
+    const productSelect = document.getElementById('product');
+    const quantityInput = document.getElementById('quantity');
+    const productDetails = document.getElementById('productDetails');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // When category is selected, fetch products
+    categorySelect.addEventListener('change', function() {
+      const categoryId = this.value;
+      
+      if (!categoryId) {
+        productSelect.innerHTML = '<option value="">Select Product</option>';
+        productSelect.disabled = true;
+        quantityInput.disabled = true;
+        productDetails.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+      }
+      
+      // Fetch products by category
+      fetch(`/stockin/products/${categoryId}`)
+        .then(response => response.json())
+        .then(products => {
+          let options = '<option value="">Select Product</option>';
+          
+          products.forEach(product => {
+            options += `<option value="${product._id}">${product.name} (${product.size}, ${product.color}) - Current: ${product.quantity}</option>`;
+          });
+          
+          productSelect.innerHTML = options;
+          productSelect.disabled = false;
+          quantityInput.disabled = true;
+          productDetails.classList.add('d-none');
+          submitBtn.disabled = true;
+        })
+        .catch(error => {
+          console.error('Error fetching products:', error);
+          productSelect.innerHTML = '<option value="">Error loading products</option>';
+        });
+    });
+    
+    // When product is selected, fetch product details
+    productSelect.addEventListener('change', function() {
+      const productId = this.value;
+      
+      if (!productId) {
+        quantityInput.disabled = true;
+        productDetails.classList.add('d-none');
+        submitBtn.disabled = true;
+        return;
+      }
+      
+      // Fetch product details
+      fetch(`/stockin/product-details/${productId}`)
+        .then(response => response.json())
+        .then(product => {
+          document.getElementById('productSize').textContent = product.size;
+          document.getElementById('productColor').textContent = product.color;
+          document.getElementById('productPrice').textContent = product.costPrice.toFixed(2);
+          document.getElementById('productQuantity').textContent = product.quantity;
+          
+          quantityInput.value = '';
+          quantityInput.disabled = false;
+          productDetails.classList.remove('d-none');
+          submitBtn.disabled = true;
+        })
+        .catch(error => {
+          console.error('Error fetching product details:', error);
+          productDetails.classList.add('d-none');
+        });
+    });
+    
+    // Enable submit button when quantity is valid
+    quantityInput.addEventListener('input', function() {
+      const quantity = parseInt(this.value);
+      
+      if (quantity > 0) {
+        submitBtn.disabled = false;
+      } else {
+        submitBtn.disabled = true;
+      }
+    });
+    
+    // Form validation
+    document.getElementById('stockInForm').addEventListener('submit', function(e) {
+      const quantity = parseInt(quantityInput.value);
+      
+      if (isNaN(quantity) || quantity <= 0) {
+        e.preventDefault();
+        alert('Please enter a valid quantity greater than 0.');
+      }
+    });
+  });
+</script>

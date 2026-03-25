@@ -1,0 +1,92 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 mb-0 text-gray-800">Categories</h2>
+    <a href="/category/add" class="btn btn-primary shadow-sm">
+      <i class="fas fa-plus-circle"></i> Add New Category
+    </a>
+  </div>
+
+  <!-- Compact Filters -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="/category" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label for="search" class="form-label small fw-bold">Search by Name</label>
+          <input type="text" class="form-control form-control-sm" id="search" name="search" value="<%= filters.search || '' %>" placeholder="Enter category name...">
+        </div>
+        <div class="col-md-2">
+          <label for="createdBy" class="form-label small fw-bold">Created By</label>
+          <select class="form-control form-control-sm" id="createdBy" name="createdBy">
+            <option value="">All Creators</option>
+            <% users.forEach(user => { %>
+              <option value="<%= user._id %>" <%= filters.createdBy === user._id.toString() ? 'selected' : '' %>>
+                <%= user.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="startDate" class="form-label small fw-bold">Start Date</label>
+          <input type="date" class="form-control form-control-sm" id="startDate" name="startDate" value="<%= filters.startDate || '' %>">
+        </div>
+        <div class="col-md-2">
+          <label for="endDate" class="form-label small fw-bold">End Date</label>
+          <input type="date" class="form-control form-control-sm" id="endDate" name="endDate" value="<%= filters.endDate || '' %>">
+        </div>
+        <div class="col-md-3">
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1 shadow-sm">
+              <i class="fas fa-search me-1"></i> Apply
+            </button>
+            <a href="/category" class="btn btn-sm btn-secondary flex-grow-1 shadow-sm">
+              <i class="fas fa-undo me-1"></i> Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Categories Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="thead-light">
+            <tr>
+              <th>Name</th>
+              <th>Created By</th>
+              <th>Created At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (categories.length > 0) { %>
+              <% categories.forEach(category => { %>
+                <tr>
+                  <td><%= category.name %></td>
+                  <td><%= category.createdBy ? category.createdBy.name : 'System' %></td>
+                  <td><%= new Date(category.createdAt).toLocaleDateString() %></td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="/category/edit/<%= category._id %>" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                      </a>
+                      <a href="/category/delete/<%= category._id %>" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4" class="text-center">No categories found</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

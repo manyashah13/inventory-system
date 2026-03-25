@@ -1,0 +1,259 @@
+<div class="container-fluid" style="padding: 0;">
+    <!-- HERO BANNER -->
+    <div style="background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%); color: white; padding: 80px 20px; text-align: center; margin-bottom: 50px; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: 0; right: -100px; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: -50px; left: -100px; width: 400px; height: 400px; background: rgba(255,255,255,0.03); border-radius: 50%;"></div>
+        
+        <div style="position: relative; z-index: 2;">
+            <h1 style="font-size: 38px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">
+                <i class="fas fa-tshirt" style="margin-right: 12px;"></i>Padmavati Selection
+            </h1>
+            <p style="font-size: 18px; margin-bottom: 20px; font-weight: 400; letter-spacing: 0.5px;">Premium Gents Wear Collection</p>
+            <p style="font-size: 14px; margin-bottom: 30px; opacity: 0.9; max-width: 540px; margin-left: auto; margin-right: auto;">
+                Discover our exclusive collection of premium quality linen shirts, fashionable t-shirts, and formal wear for the modern gentleman.
+            </p>
+            <a href="/user/products" class="btn" style="background: #ff6b35; color: white; border: none; padding: 12px 32px; font-size: 16px; font-weight: 700; border-radius: 28px; text-decoration: none; display: inline-block; transition: 0.3s; cursor: pointer;">
+                <i class="fas fa-shopping-bag" style="margin-right: 8px;"></i>Shop Now
+            </a>
+        </div>
+    </div>
+
+    <!-- FEATURED PRODUCTS SECTION -->
+    <div class="container-fluid" style="padding: 0 20px 50px;">
+        <!-- Section Header removed per requested styling -->
+        <div style="text-align: center; margin-bottom: 35px;">
+            <p style="font-size: 16px; color: #666; margin: 0;">Hand-picked premium shirts and apparel</p>
+            <div style="height: 3px; width: 50px; background: #ff6b35; margin: 12px auto; border-radius: 1px;"></div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="row" id="productsContainer" style="margin: 0;">
+            <% if (typeof products !== 'undefined' && products.length) { %>
+                <% products.forEach(product => { %>
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-12" style="margin-bottom: 30px; padding: 0 10px;">
+                        <!-- Product Card -->
+                        <div class="product-card" style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; position: relative; height: 100%; display: flex; flex-direction: column;" onmouseover="this.style.boxShadow='0 12px 30px rgba(0,0,0,0.15)'; this.style.transform='translateY(-8px)'" onmouseout="this.style.boxShadow='0 4px 15px rgba(0,0,0,0.08)'; this.style.transform='translateY(0)'">
+                            
+                            <!-- Wishlist Icon (Top Right) -->
+                            <div style="position: absolute; top: 15px; right: 15px; z-index: 10;">
+                                <button onclick="toggleWishlist(this, '<%= product._id %>')" style="background: white; border: 2px solid #ddd; color: #e74a3b; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: 0.3s;">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+
+                            <!-- Discount Badge (Top Left) -->
+                            <% let discount = Math.round(((product.costPrice - product.sellingPrice) / product.costPrice) * 100); %>
+                            <% if (discount > 0) { %>
+                                <div style="position: absolute; top: 15px; left: 15px; z-index: 10; background: #ff6b35; color: white; padding: 8px 12px; border-radius: 6px; font-weight: 700; font-size: 14px;">
+                                    <i class="fas fa-tag" style="margin-right: 5px;"></i><%= discount %>% OFF
+                                </div>
+                            <% } %>
+
+                            <!-- Product Image -->
+                            <div style="position: relative; width: 100%; height: 280px; overflow: hidden; background: #f5f5f5;">
+                                <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= product.name %>" style="width: 100%; height: 100%; object-fit: cover; transition: 0.4s ease;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
+                                <a href="/user/product/<%= product._id %>" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; text-decoration: none;"></a>
+                            </div>
+
+                            <!-- Product Info -->
+                            <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column;">
+                                <!-- Category Badge -->
+                                <span style="display: inline-block; color: #ff6b35; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">
+                                    <i class="fas fa-layer-group" style="margin-right: 5px;"></i><%= product.category ? product.category.name : 'Featured' %>
+                                </span>
+
+                                <!-- Product Name -->
+                                <h3 style="font-size: 16px; font-weight: 700; color: #1a237e; margin: 0 0 8px 0; line-height: 1.4;">
+                                    <%= product.name %>
+                                </h3>
+
+                                <!-- Product Attributes -->
+                                <p style="font-size: 13px; color: #999; margin: 0 0 12px 0;">
+                                    <span style="display: inline-block; background: #f0f0f0; padding: 4px 10px; border-radius: 4px; margin-right: 8px;">
+                                        <i class="fas fa-palette" style="margin-right: 4px;"></i><%= product.color %>
+                                    </span>
+                                    <span style="display: inline-block; background: #f0f0f0; padding: 4px 10px; border-radius: 4px;">
+                                        <i class="fas fa-ruler" style="margin-right: 4px;"></i><%= product.size %>
+                                    </span>
+                                </p>
+
+                                <!-- Stock Status -->
+                                <div style="margin-bottom: 12px;">
+                                    <% if (product.quantity > 0) { %>
+                                        <span style="color: #27ae60; font-weight: 600; font-size: 13px;">
+                                            <i class="fas fa-check-circle"></i> In Stock
+                                        </span>
+                                    <% } else { %>
+                                        <span style="color: #e74a3b; font-weight: 600; font-size: 13px;">
+                                            <i class="fas fa-times-circle"></i> Out of Stock
+                                        </span>
+                                    <% } %>
+                                </div>
+
+                                <!-- Pricing -->
+                                <div style="margin: 15px 0; margin-top: auto; padding-top: 15px; border-top: 1px solid #eee;">
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                                        <span style="font-size: 14px; color: #999; text-decoration: line-through; font-weight: 500;">₹<%= Math.round(product.costPrice) %></span>
+                                        <span style="font-size: 24px; font-weight: 800; color: #ff6b35;">₹<%= Math.round(product.sellingPrice) %></span>
+                                    </div>
+                                </div>
+
+                                <!-- Buy Button -->
+                                <% if (typeof isLoggedIn !== 'undefined' && isLoggedIn) { %>
+                                    <% if (product.quantity > 0) { %>
+                                        <button onclick="quickAddToCart('<%= product._id %>', 1)" style="width: 100%; padding: 12px; background: #1a237e; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; transition: 0.3s;" onmouseover="this.style.background='#0d1b5c'" onmouseout="this.style.background='#1a237e'">
+                                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                                        </button>
+                                    <% } else { %>
+                                        <button disabled style="width: 100%; padding: 12px; background: #ccc; color: #666; border: none; border-radius: 8px; font-weight: 700; cursor: not-allowed; font-size: 15px;">
+                                            <i class="fas fa-ban"></i> Out of Stock
+                                        </button>
+                                    <% } %>
+                                <% } else { %>
+                                    <% if (product.quantity > 0) { %>
+                                        <a href="/auth/login" style="display: block; width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; text-decoration: none; text-align: center; transition: 0.3s;" onmouseover="this.style.background='#1e8449'" onmouseout="this.style.background='#27ae60'">
+                                            <i class="fas fa-shopping-bag"></i> Buy
+                                        </a>
+                                    <% } else { %>
+                                        <button disabled style="width: 100%; padding: 12px; background: #ccc; color: #666; border: none; border-radius: 8px; font-weight: 700; cursor: not-allowed; font-size: 15px;">
+                                            <i class="fas fa-ban"></i> Out of Stock
+                                        </button>
+                                    <% } %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-12" style="text-align: center; padding: 60px 20px;">
+                    <i class="fas fa-inbox" style="font-size: 64px; color: #ddd; margin-bottom: 20px; display: block;"></i>
+                    <h3 style="color: #999; margin-bottom: 10px;">No Products Available</h3>
+                    <p style="color: #ccc;">Check back soon for new products!</p>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- View All Products Button -->
+        <div style="text-align: center; margin-top: 50px;">
+            <a href="/user/products" class="btn" style="background: #1a237e; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: 700; border-radius: 25px; text-decoration: none; display: inline-block; transition: 0.3s;">
+                View All Products <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- PROMOTIONAL BANNER -->
+    <div style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%); padding: 40px 20px; margin: 50px 0; border-radius: 12px; text-align: center;">
+        <h3 style="color: #1a237e; font-size: 24px; font-weight: 700; margin-bottom: 15px;">
+            <i class="fas fa-star" style="color: #ff6b35; margin-right: 10px;"></i>New Collection Alert
+        </h3>
+        <p style="color: #666; margin-bottom: 20px;">Subscribe to get exclusive offers and early access to new products</p>
+        <form style="max-width: 400px; margin: 0 auto; display: flex;">
+            <input type="email" placeholder="Enter your email" style="flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 6px 0 0 6px; font-size: 14px;" required>
+            <button type="submit" style="padding: 12px 25px; background: #ff6b35; color: white; border: none; border-radius: 0 6px 6px 0; font-weight: 700; cursor: pointer;">Subscribe</button>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript for Wishlist and Cart -->
+<script>
+    let isLoggedIn = <%= typeof isLoggedIn !== 'undefined' ? isLoggedIn : 'false' %>;
+
+    function toggleWishlist(btn, productId) {
+        if (!isLoggedIn) {
+            window.location.href = '/auth/login?redirect=/';
+            return;
+        }
+
+        const isFilled = btn.querySelector('i').classList.contains('fas');
+        
+        if (isFilled) {
+            fetch('/user/wishlist/remove/' + productId, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    btn.querySelector('i').classList.remove('fas');
+                    btn.querySelector('i').classList.add('far');
+                    btn.style.borderColor = '#ddd';
+                    btn.style.background = 'white';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        } else {
+            fetch('/user/wishlist/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: productId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    btn.querySelector('i').classList.remove('far');
+                    btn.querySelector('i').classList.add('fas');
+                    btn.style.borderColor = '#e74a3b';
+                    btn.style.background = '#ffe6e0';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+
+    function quickAddToCart(productId, quantity = 1) {
+        if (!isLoggedIn) {
+            window.location.href = '/auth/login?redirect=/';
+            return;
+        }
+
+        fetch('/user/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: productId, quantity: quantity })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✓ Product added to cart!');
+                updateCartCount();
+            } else {
+                alert(data.message || 'Error adding to cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding to cart');
+        });
+    }
+
+    function updateCartCount() {
+        fetch('/user/cart/count')
+            .then(response => response.json())
+            .then(data => {
+                const cartIcon = document.querySelector('a[href="/user/cart"]');
+                if (cartIcon) {
+                    let badge = cartIcon.querySelector('.badge');
+                    if (!badge && data.count > 0) {
+                        badge = document.createElement('span');
+                        badge.className = 'badge';
+                        cartIcon.appendChild(badge);
+                    }
+                    if (badge) {
+                        badge.textContent = data.count || 0;
+                        if (data.count === 0) badge.remove();
+                    }
+                }
+            })
+            .catch(error => console.error('Error updating cart:', error));
+    }
+</script>
+
+<style>
+    .product-card {
+        transform: translateY(0);
+    }
+    
+    .btn:hover {
+        transform: scale(1.05);
+    }
+</style>

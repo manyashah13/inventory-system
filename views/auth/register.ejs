@@ -1,0 +1,71 @@
+<div class="auth-page">
+  <div class="card shadow-lg border-0">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <div class="display-6 fw-bold text-primary mb-2">Padmavati Selection</div>
+        <p class="text-muted">Create your account to get started.</p>
+      </div>
+      
+      <form action="/auth/register" method="POST">
+        <div class="mb-3">
+          <label for="name" class="form-label fw-semibold">Full Name</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-user"></i>
+            </span>
+            <input type="text" id="name" name="name" class="form-control border-start-0 bg-light" placeholder="John Doe" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-envelope"></i>
+            </span>
+            <input type="email" id="email" name="email" class="form-control border-start-0 bg-light" placeholder="you@example.com" required>
+          </div>
+        </div>
+        
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input type="password" id="password" name="password" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+          </div>
+          <small class="text-muted d-block mt-1">Min 6 characters</small>
+        </div>
+
+        <div class="mb-4">
+          <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 text-muted">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-success w-100 py-3 shadow-sm mt-2">
+          <i class="fas fa-user-plus me-2"></i> Create Account
+        </button>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4 gap-2">
+          <div class="col-6">
+            <a href="/user/products" class="btn btn-outline-secondary w-100 py-2">
+              <i class="fas fa-shopping-bags me-2"></i> Browse
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="/auth/login" class="btn btn-outline-primary w-100 py-2">
+              <i class="fas fa-sign-in-alt me-2"></i> Login
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

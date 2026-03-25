@@ -1,0 +1,180 @@
+<div class="row">
+    <!-- Order Details -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <!-- Back Link -->
+            <a href="/user/orders" style="color: #667eea; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: inline-block;">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+
+            <!-- Order Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 30px; border-bottom: 2px solid #f0f0f0;">
+                <div>
+                    <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 10px 0; color: #333;">Order <%= order.orderNo %></h2>
+                    <p style="margin: 0; color: #999; font-size: 14px;">Placed on <%= new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+                </div>
+                <% 
+                    let statusColor = '#999';
+                    if (order.status === 'Delivered') statusColor = '#28a745';
+                    else if (order.status === 'Cancelled') statusColor = '#dc3545';
+                    else if (order.status === 'Shipped') statusColor = '#3498db';
+                    else statusColor = '#f39c12';
+                %>
+                <span style="background: <%= statusColor %>20; color: <%= statusColor %>; padding: 10px 15px; border-radius: 4px; font-weight: 700; font-size: 14px;">
+                    <%= order.status %>
+                </span>
+            </div>
+
+            <!-- Order Timeline -->
+            <div style="margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 4px;">
+                <h4 style="font-weight: 700; margin-bottom: 20px; color: #333;">Order Status Timeline</h4>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <% 
+                        const statuses = ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered'];
+                        const currentStatusIndex = statuses.indexOf(order.status);
+                    %>
+                    <% statuses.forEach((status, index) => { %>
+                        <div style="text-align: center;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: <%= index <= currentStatusIndex ? '#667eea' : '#ddd' %>; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-weight: 700;">
+                                <% if (index < currentStatusIndex) { %>
+                                    <i class="fas fa-check"></i>
+                                <% } else if (index === currentStatusIndex) { %>
+                                    <i class="fas fa-circle"></i>
+                                <% } else { %>
+                                    <%= index + 1 %>
+                                <% } %>
+                            </div>
+                            <p style="margin: 0; font-size: 12px; color: <%= index <= currentStatusIndex ? '#333' : '#999' %>; font-weight: <%= index <= currentStatusIndex ? '600' : '400' %>;">
+                                <%= status %>
+                            </p>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+
+            <!-- Items Ordered -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Items Ordered</h4>
+            <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; margin-bottom: 30px;">
+                <% if (typeof order !== 'undefined' && order.items && order.items.length) { %>
+                    <% order.items.forEach(item => { %>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="flex: 1;">
+                                <h5 style="margin: 0 0 5px 0; color: #333; font-weight: 600;"><%= item.productName %></h5>
+                                <p style="margin: 0; color: #999; font-size: 14px;">
+                                    Color: <%= item.color %> | Size: <%= item.size %>
+                                </p>
+                            </div>
+                            <div style="text-align: right; margin-left: 20px;">
+                                <p style="margin: 0 0 5px 0; color: #999; font-size: 14px;">
+                                    ₹<%= item.price %> × <%= item.quantity %>
+                                </p>
+                                <p style="margin: 0; font-weight: 600; color: #333; font-size: 16px;">
+                                    ₹<%= item.price * item.quantity %>
+                                </p>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+
+            <!-- Delivery Address -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Delivery Address</h4>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 4px; margin-bottom: 30px;">
+                <p style="margin: 0 0 10px 0; color: #333; font-weight: 600;"><%= order.deliveryAddress.fullName %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.address %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.city %>, <%= order.deliveryAddress.state %> <%= order.deliveryAddress.zipCode %></p>
+                <p style="margin: 0 0 5px 0; color: #666;"><%= order.deliveryAddress.country %></p>
+                <p style="margin: 0; color: #666;"><i class="fas fa-phone"></i> <%= order.deliveryAddress.phone %></p>
+            </div>
+
+            <!-- Payment Details -->
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Payment Details</h4>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+                    <span style="color: #666;">Payment Method</span>
+                    <span style="color: #333; font-weight: 600;"><%= order.paymentMethod %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+                    <span style="color: #666;">Payment Status</span>
+                    <% 
+                        let paymentStatusColor = '#f39c12';
+                        if (order.paymentStatus === 'Completed') paymentStatusColor = '#28a745';
+                        else if (order.paymentStatus === 'Failed') paymentStatusColor = '#dc3545';
+                    %>
+                    <span style="color: <%= paymentStatusColor %>; font-weight: 600;"><%= order.paymentStatus %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 10px;">
+                    <span style="color: #333; font-weight: 700; font-size: 16px;">Total Amount</span>
+                    <span style="color: #667eea; font-weight: 700; font-size: 18px;">₹<%= order.totalPrice %></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancel Order -->
+        <% if (['Pending', 'Confirmed', 'Processing', 'Packed'].includes(order.status)) { %>
+            <button onclick="cancelOrder('<%= order._id %>')" class="btn btn-outline-danger btn-lg" style="width: 100%; font-weight: 600;">
+                <i class="fas fa-times-circle"></i> Cancel Order
+            </button>
+        <% } %>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Order Summary -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Order Summary</h4>
+
+            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #666;">Subtotal</span>
+                    <span style="color: #333; font-weight: 600;">₹<%= order.totalPrice %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: #666;">Shipping</span>
+                    <span style="color: #28a745; font-weight: 600;">FREE</span>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; padding: 15px 0; border-top: 2px solid #f0f0f0;">
+                <span style="font-weight: 700; font-size: 16px; color: #333;">Total</span>
+                <span style="font-weight: 700; font-size: 18px; color: #667eea;">₹<%= order.totalPrice %></span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Actions</h4>
+
+            <button onclick="window.print()" class="btn btn-outline-secondary btn-lg" style="width: 100%; font-weight: 600; margin-bottom: 10px;">
+                <i class="fas fa-print"></i> Print Receipt
+            </button>
+
+            <a href="/user/orders" class="btn btn-outline-primary btn-lg" style="width: 100%; font-weight: 600;">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function cancelOrder(orderId) {
+        if (confirm('Are you sure you want to cancel this order?')) {
+            fetch('/user/order/' + orderId + '/cancel', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Order cancelled successfully');
+                    location.reload();
+                } else {
+                    alert(data.message || 'Error cancelling order');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error cancelling order');
+            });
+        }
+    }
+</script>

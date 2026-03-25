@@ -1,0 +1,302 @@
+<div class="row">
+    <!-- Product Images -->
+    <div class="col-lg-5">
+        <div style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= product.name %>" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 15px;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
+            
+            <!-- Image Thumbnails -->
+            <div style="display: flex; gap: 10px;">
+                <div style="width: 60px; height: 60px; border: 2px solid #667eea; border-radius: 4px; overflow: hidden; cursor: pointer;">
+                    <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-lg-7">
+        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <!-- Breadcrumb -->
+            <nav style="margin-bottom: 20px;">
+                <a href="/user/home" style="color: #667eea; text-decoration: none;">Home</a> / 
+                <a href="/user/products?category=<%= product.category._id %>" style="color: #667eea; text-decoration: none;"><%= product.category.name %></a> / 
+                <span style="color: #999;"><%= product.name %></span>
+            </nav>
+
+            <!-- Product Title -->
+            <h1 style="font-size: 32px; font-weight: 700; margin: 20px 0; color: #333;"><%= product.name %></h1>
+
+            <!-- Product Meta -->
+            <div style="margin-bottom: 20px;">
+                <span style="background: #f0f0f0; padding: 5px 10px; border-radius: 4px; font-size: 14px; margin-right: 10px;">Category: <%= product.category.name %></span>
+                <span style="background: #f0f0f0; padding: 5px 10px; border-radius: 4px; font-size: 14px;">Color: <%= product.color %></span>
+            </div>
+
+            <!-- Rating (Placeholder) -->
+            <div style="margin-bottom: 20px;">
+                <div style="color: #ffa500; font-size: 16px;">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <span style="color: #999; margin-left: 10px;">(0 Reviews)</span>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div style="border: 2px solid #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <span style="font-size: 28px; font-weight: 700; color: #667eea;">₹<%= product.sellingPrice %></span>
+                    <span style="font-size: 20px; color: #999; text-decoration: line-through;">₹<%= product.costPrice %></span>
+                    <% let discount = Math.round(((product.costPrice - product.sellingPrice) / product.costPrice) * 100); %>
+                    <% if (discount > 0) { %>
+                        <span style="background: #ff6b6b; color: white; padding: 5px 10px; border-radius: 4px; font-weight: 600;"><%= discount %>% OFF</span>
+                    <% } %>
+                </div>
+                <p style="color: #27ae60; font-weight: 600; margin: 0;"><i class="fas fa-check-circle"></i> Inclusive of all taxes</p>
+            </div>
+
+            <!-- Availability -->
+            <div style="margin-bottom: 30px; padding: 15px; background: <%= product.status === 'Available' ? '#d4edda' : '#f8d7da' %>; border-radius: 4px; border-left: 4px solid <%= product.status === 'Available' ? '#28a745' : '#dc3545' %>;">
+                <p style="margin: 0; font-weight: 600; color: <%= product.status === 'Available' ? '#155724' : '#721c24' %>;">
+                    <% if (product.status === 'Available') { %>
+                        <i class="fas fa-check-circle"></i> In Stock (<%= product.quantity %> items available)
+                    <% } else { %>
+                        <i class="fas fa-times-circle"></i> Out of Stock
+                    <% } %>
+                </p>
+            </div>
+
+            <!-- Quantity & Add to Cart -->
+            <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+                <div style="display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; overflow: hidden;">
+                    <button onclick="decreaseQty()" style="padding: 12px 15px; border: none; background: none; cursor: pointer; font-size: 16px;"><i class="fas fa-minus"></i></button>
+                    <input type="number" id="quantity" value="1" min="1" max="<%= product.quantity %>" style="width: 60px; text-align: center; border: none; outline: none; font-size: 16px; padding: 8px 0;">
+                    <button onclick="increaseQty()" style="padding: 12px 15px; border: none; background: none; cursor: pointer; font-size: 16px;"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <% if (product.status === 'Available') { %>
+                    <button class="btn btn-primary btn-lg" style="flex: 1; font-weight: 600; font-size: 16px;" onclick="addToCart('<%= product._id %>')">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                <% } else { %>
+                    <button class="btn btn-secondary btn-lg" style="flex: 1; font-weight: 600; font-size: 16px;" disabled>
+                        Out of Stock
+                    </button>
+                <% } %>
+            </div>
+
+            <!-- Wishlist -->
+            <div>
+                <button class="btn btn-outline-danger btn-lg" style="width: 100%; font-weight: 600; font-size: 16px;" 
+                    onclick="toggleWishlist('<%= product._id %>')">
+                    <i class="<%= isInWishlist ? 'fas' : 'far' %> fa-heart"></i>
+                    <%= isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' %>
+                </button>
+            </div>
+
+            <!-- Divider -->
+            <hr style="margin: 30px 0;">
+
+            <!-- Product Details Table -->
+            <div>
+                <h4 style="font-weight: 600; margin-bottom: 15px;">Product Details</h4>
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Category</td>
+                        <td style="padding: 10px 0; color: #333;"><%= product.category.name %></td>
+                    </tr>
+                    <tr style="background: #f8f9fa;">
+                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Color</td>
+                        <td style="padding: 10px 0; color: #333;"><%= product.color %></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Size</td>
+                        <td style="padding: 10px 0; color: #333;"><%= product.size %></td>
+                    </tr>
+                    <tr style="background: #f8f9fa;">
+                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Stock</td>
+                        <td style="padding: 10px 0; color: #333;"><%= product.quantity %> pieces</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products -->
+<% if (typeof relatedProducts !== 'undefined' && relatedProducts.length) { %>
+    <div style="margin-top: 60px;">
+        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">Related Products</h2>
+        
+        <div class="products-grid">
+            <% relatedProducts.forEach(relProduct => { %>
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="<%= relProduct.image %>" alt="<%= relProduct.name %>" class="product-image">
+                        <div class="product-overlay">
+                            <a href="/user/product/<%= relProduct._id %>" class="product-btn btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <button class="product-btn btn-wishlist" onclick="addToWishlistBtn('<%= relProduct._id %>')">
+                                <i class="fas fa-heart"></i> Wish
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name"><%= relProduct.name %></div>
+                        <div class="product-color"><%= relProduct.color %></div>
+                        <div class="product-price">
+                            <span class="original-price">₹<%= relProduct.costPrice %></span>
+                            <span class="sale-price">₹<%= relProduct.sellingPrice %></span>
+                        </div>
+                        <button class="add-to-cart-btn" onclick="quickAddToCart('<%= relProduct._id %>', 1)">
+                            <i class="fas fa-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    </div>
+<% } %>
+
+<script>
+    function decreaseQty() {
+        const input = document.getElementById('quantity');
+        if (input.value > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    function increaseQty() {
+        const input = document.getElementById('quantity');
+        const max = parseInt(input.max);
+        if (parseInt(input.value) < max) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+
+    function addToCart(productId) {
+        const quantity = parseInt(document.getElementById('quantity').value);
+        
+        fetch('/user/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productId: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Product added to cart!');
+                location.reload();
+            } else {
+                alert(data.message || 'Error adding to cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding to cart');
+        });
+    }
+
+    function toggleWishlist(productId) {
+        const isInWishlist = <%= isInWishlist ? 'true' : 'false' %>;
+        
+        if (isInWishlist) {
+            // Remove from wishlist
+            fetch('/user/wishlist/remove/' + productId, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Removed from wishlist');
+                    location.reload();
+                } else {
+                    alert(data.message || 'Error removing from wishlist');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating wishlist');
+            });
+        } else {
+            // Add to wishlist
+            fetch('/user/wishlist/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    productId: productId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Added to wishlist!');
+                    location.reload();
+                } else {
+                    alert(data.message || 'Error adding to wishlist');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating wishlist');
+            });
+        }
+    }
+
+    function addToWishlistBtn(productId) {
+        fetch('/user/wishlist/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productId: productId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Added to wishlist!');
+            } else {
+                alert(data.message || 'Error adding to wishlist');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+
+    function quickAddToCart(productId, quantity) {
+        fetch('/user/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                productId: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Product added to cart!');
+            } else {
+                alert(data.message || 'Error adding to cart');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+</script>

@@ -1,0 +1,104 @@
+
+:root {
+  --primary-color: #007bff;
+  --secondary-color: #6c757d;
+  --success-color: #28a745;
+  --danger-color: #dc3545;
+  --warning-color: #ffc107;
+  --info-color: #17a2b8;
+  --body-bg-color: #f8f9fa;
+  --sidebar-bg-color: #343a40;
+  --card-bg-color: #ffffff;
+  --text-color: #212529;
+  --sidebar-text-color: #ffffff;
+  --link-color: #ebf2f9;
+  --btn-primary-bg: #007bff;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #0d0d0d;
+  --btn-secondary-text: #ffffff;
+  --font-family: Arial, sans-serif;
+  --font-size: 17px;
+  --sidebar-width: 228px;
+  --card-border-radius: 1rem;
+  --logo-max-width: 150px;
+  --logo-max-height: 50px;
+}
+
+body {
+  background-color: var(--body-bg-color) !important;
+  color: var(--text-color) !important;
+  font-family: var(--font-family) !important;
+  font-size: var(--font-size) !important;
+}
+
+.sidebar {
+  background-color: var(--sidebar-bg-color) !important;
+  width: var(--sidebar-width) !important;
+}
+
+.sidebar .nav-link {
+  color: var(--sidebar-text-color) !important;
+}
+
+.sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.sidebar .nav-link.active {
+  background-color: var(--primary-color) !important;
+}
+
+.card {
+  background-color: var(--card-bg-color) !important;
+  border-radius: var(--card-border-radius) !important;
+}
+
+.btn-primary {
+  background-color: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+.btn-secondary {
+  background-color: var(--btn-secondary-bg) !important;
+  border-color: var(--btn-secondary-bg) !important;
+  color: var(--btn-secondary-text) !important;
+}
+
+a {
+  color: var(--link-color) !important;
+}
+
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.bg-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.border-primary {
+  border-color: var(--primary-color) !important;
+}
+
+.main-content {
+  margin-left: var(--sidebar-width) !important;
+}
+
+.dynamic-logo {
+  max-width: var(--logo-max-width) !important;
+  max-height: var(--logo-max-height) !important;
+  width: auto;
+  height: auto;
+}
+
+@media (max-width: 1500px) {
+  .main-content {
+    margin-left: 0 !important;
+  }
+}

@@ -1,0 +1,24 @@
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Delete Category</h2>
+    <a href="/category" class="btn btn-secondary">
+      <i class="fas fa-arrow-left mr-2"></i> Back to Categories
+    </a>
+  </div>
+  
+  <div class="card">
+    <div class="card-body">
+      <div class="alert alert-danger">
+        <p>Are you sure you want to delete the category <strong><%= category.name %></strong>?</p>
+        <p>This action cannot be undone and may affect products in this category.</p>
+      </div>
+      
+      <form action="/category/delete/<%= category._id %>" method="POST">
+        <div class="mt-4">
+          <button type="submit" class="btn btn-danger">Delete Category</button>
+          <a href="/category" class="btn btn-secondary ms-2">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

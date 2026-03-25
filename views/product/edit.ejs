@@ -1,0 +1,97 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h4 class="mb-0">Edit Product</h4>
+        </div>
+        <div class="card-body">
+          <form action="/product/update" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="productId" value="<%= product._id %>">
+            
+            <div class="mb-3">
+              <label for="name" class="form-label">Product Name</label>
+              <input type="text" class="form-control" id="name" name="name" value="<%= product.name %>" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="category" class="form-label">Category</label>
+              <select class="form-select" id="category" name="category" required>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category._id %>" <%= product.category.equals(category._id) ? 'selected' : '' %>><%= category.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="size" class="form-label">Size</label>
+                <input type="text" class="form-control" id="size" name="size" value="<%= product.size %>" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="color" class="form-label">Color</label>
+                <input type="text" class="form-control" id="color" name="color" value="<%= product.color %>" required>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="costPrice" class="form-label">Cost Price</label>
+                <div class="input-group">
+                  <div class="input-group-text">₹</div>
+                  <input type="number" class="form-control" id="costPrice" name="costPrice" step="0.01" min="0" value="<%= product.costPrice %>" required>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="sellingPrice" class="form-label">Selling Price</label>
+                <div class="input-group">
+                  <div class="input-group-text">₹</div>
+                  <input type="number" class="form-control" id="sellingPrice" name="sellingPrice" step="0.01" min="0" value="<%= product.sellingPrice %>" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="image" class="form-label">Product Image</label>
+              <div class="mb-2">
+                <img src="<%= product.image %>" alt="Current Image" class="img-thumbnail" style="max-height: 100px;">
+              </div>
+              <input type="file" class="form-control" id="image" name="image" accept="image/*" onchange="previewImage(this)">
+              <div id="imagePreview" class="mt-2 text-center" style="display:none;">
+                <img src="#" alt="Preview" class="img-thumbnail" style="max-height: 200px;">
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Current Quantity</label>
+              <input type="text" class="form-control" value="<%= product.quantity %>" disabled>
+              <small class="text-muted">Quantity can only be changed through Stock In/Out operations</small>
+            </div>
+            
+            <div class="d-flex justify-content-between mt-4">
+              <a href="/product" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-info">Update Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    const img = preview.querySelector('img');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        preview.style.display = 'block';
+      }
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      preview.style.display = 'none';
+    }
+  }
+</script>

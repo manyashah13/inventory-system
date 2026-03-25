@@ -1,0 +1,29 @@
+<header class="header">
+  <div class="left">
+    <div class="menu-icon" onclick="toggleMenu()">☰</div>
+    <h2 class="logo">Padmavati</h2>
+  </div>
+
+  <div class="right">
+    <input type="text" placeholder="Search..." class="search" />
+    <span>👤</span>
+    <span>❤️</span>
+    <span>🛒</span>
+  </div>
+</header>
+
+<!-- Sidebar Menu -->
+<div id="sidebar" class="sidebar">
+  <span onclick="toggleMenu()" class="close-btn">✖</span>
+  <p>Brands</p>
+  <p>Fresh Arrivals</p>
+  <p>My Orders</p>
+  <p>Categories</p>
+  <p>Return Policy</p>
+</div>
+
+<script>
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("show");
+}
+</script>

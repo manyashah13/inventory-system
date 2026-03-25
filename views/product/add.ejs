@@ -1,0 +1,105 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Add New Product</h4>
+        </div>
+        <div class="card-body">
+          <form action="/product" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="name" class="form-label">Product Name</label>
+              <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="category" class="form-label">Category</label>
+              <select class="form-select" id="category" name="category" required>
+                <option value="" selected disabled>Select a category</option>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category._id %>"><%= category.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="size" class="form-label">Size</label>
+                <input type="text" class="form-control" id="size" name="size" placeholder="e.g., S, M, L, XL" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="color" class="form-label">Color</label>
+                <input type="text" class="form-control" id="color" name="color" placeholder="e.g., Red, Blue, Black" required>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="costPrice" class="form-label">Cost Price</label>
+                <div class="input-group">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" class="form-control" id="costPrice" name="costPrice" step="0.01" min="0" required>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="sellingPrice" class="form-label">Selling Price</label>
+                <div class="input-group">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" class="form-control" id="sellingPrice" name="sellingPrice" step="0.01" min="0" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="quantity" class="form-label">Initial Quantity</label>
+                <input type="number" class="form-control" id="quantity" name="quantity" min="0" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="stockInDate" class="form-label">Stock In Date</label>
+                <input type="date" class="form-control" id="stockInDate" name="stockInDate" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="image" class="form-label">Product Image</label>
+              <input type="file" class="form-control" id="image" name="image" accept="image/*" onchange="previewImage(this)">
+              <div id="imagePreview" class="mt-2 text-center" style="display:none;">
+                <img src="#" alt="Preview" class="img-thumbnail" style="max-height: 200px;">
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-between mt-4">
+              <a href="/product" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary">Add Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    const img = preview.querySelector('img');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        img.src = e.target.result;
+        preview.style.display = 'block';
+      }
+      reader.readAsDataURL(input.files[0]);
+    } else {
+      preview.style.display = 'none';
+    }
+  }
+
+  // Set default date to today
+  document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const formattedDate = today.toISOString().substr(0, 10);
+    document.getElementById('stockInDate').value = formattedDate;
+  });
+</script>

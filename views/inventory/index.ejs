@@ -1,0 +1,369 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+      <h1 class="h3 mb-0">Inventory Management</h1>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-info shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#statisticsCollapse">
+          <i class="fas fa-chart-bar"></i> View Stats
+        </button>
+        <a href="/inventory/download/excel" class="btn btn-sm btn-success shadow-sm" target="_blank">
+          <i class="fas fa-file-excel"></i> Export Excel
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Dashboard -->
+  <div class="collapse mb-4" id="statisticsCollapse">
+    <div class="row">
+      <!-- Overview Cards -->
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+          <div class="card-body">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Products</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800"><%= statistics.totalProducts %></div>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-box fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+          <div class="card-body">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">In Stock</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800"><%= statistics.inStockProducts %></div>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+          <div class="card-body">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Low Stock</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800"><%= statistics.lowStockProducts %></div>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+          <div class="card-body">
+            <div class="row no-gutters align-items-center">
+              <div class="col mr-2">
+                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Out of Stock</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800"><%= statistics.outOfStockProducts %></div>
+              </div>
+              <div class="col-auto">
+                <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Inventory Value -->
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4 h-100">
+          <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Total Inventory Value</h6>
+          </div>
+          <div class="card-body d-flex flex-column justify-content-center">
+            <div class="text-center">
+              <h2 class="text-primary font-weight-bold">₹<%= (statistics.inventoryValue || 0).toLocaleString() %></h2>
+              <p class="text-muted">Current value of all products in stock (Cost Price).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock Movement -->
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+          <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Stock Movement</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-6 text-center">
+                <h4 class="text-success"><%= statistics.totalStockIn || 0 %></h4>
+                <p class="text-muted">Stock In</p>
+                <small class="text-muted"><%= (statistics.totalStockInQuantity || 0).toLocaleString() %> items</small>
+              </div>
+              <div class="col-6 text-center">
+                <h4 class="text-danger"><%= statistics.totalStockOut || 0 %></h4>
+                <p class="text-muted">Stock Out</p>
+                <small class="text-muted"><%= (statistics.totalStockOutQuantity || 0).toLocaleString() %> items</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Performance -->
+      <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+          <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Top Categories by Value</h6>
+          </div>
+          <div class="card-body">
+            <% if (statistics.categoryStats && statistics.categoryStats.length > 0) { %>
+              <% statistics.categoryStats.forEach(stat => { %>
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between">
+                    <span><%= stat.categoryName %></span>
+                    <span class="font-weight-bold">₹<%= stat.totalValue.toLocaleString() %></span>
+                  </div>
+                  <small class="text-muted"><%= stat.productCount %> products, <%= stat.totalQuantity %> items</small>
+                </div>
+              <% }) %>
+            <% } else { %>
+              <p class="text-muted">No category data available</p>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card shadow mb-4">
+          <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Recent Stock Movements</h6>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Performed By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% if (statistics.recentTransactions && statistics.recentTransactions.length > 0) { %>
+                    <% statistics.recentTransactions.forEach(transaction => { %>
+                      <tr>
+                        <td><%= new Date(transaction.date).toLocaleDateString() %></td>
+                        <td><%= transaction.product ? transaction.product.name : 'Unknown Product' %></td>
+                        <td>
+                          <span class="badge <%= transaction.type === 'Stock In' ? 'bg-success' : 'bg-danger' %>">
+                            <%= transaction.type %>
+                          </span>
+                        </td>
+                        <td><%= transaction.quantity %></td>
+                        <td><%= transaction.performedBy ? transaction.performedBy.name : 'Unknown User' %></td>
+                      </tr>
+                    <% }) %>
+                  <% } else { %>
+                    <tr>
+                      <td colspan="5" class="text-center text-muted">No recent transactions</td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Filters -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+      <form method="GET" action="/inventory" class="row g-3">
+        <div class="col-md-3">
+          <label for="name" class="form-label small fw-bold">Search</label>
+          <input type="text" class="form-control form-control-sm" id="name" name="name" value="<%= filters.name || '' %>" placeholder="Product name...">
+        </div>
+        <div class="col-md-2">
+          <label for="category" class="form-label small fw-bold">Category</label>
+          <select class="form-control form-control-sm" id="category" name="category">
+            <option value="">All</option>
+            <% categories.forEach(category => { %>
+              <option value="<%= category._id %>" <%= filters.category === category._id.toString() ? 'selected' : '' %>>
+                <%= category.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="status" class="form-label small fw-bold">Status</label>
+          <select class="form-control form-control-sm" id="status" name="status">
+            <option value="">All Status</option>
+            <option value="in-stock" <%= filters.status === 'in-stock' ? 'selected' : '' %>>In Stock</option>
+            <option value="low-stock" <%= filters.status === 'low-stock' ? 'selected' : '' %>>Low Stock</option>
+            <option value="out-of-stock" <%= filters.status === 'out-of-stock' ? 'selected' : '' %>>Out of Stock</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label for="size" class="form-label small fw-bold">Size</label>
+          <input type="text" class="form-control form-control-sm" id="size" name="size" value="<%= filters.size || '' %>" placeholder="M, L, XL...">
+        </div>
+        <div class="col-md-4 d-flex align-items-end gap-2">
+          <button type="submit" class="btn btn-sm btn-primary flex-grow-1 shadow-sm">
+            <i class="fas fa-search me-1"></i> Search
+          </button>
+          <button class="btn btn-sm btn-info text-white shadow-sm px-3" type="button" data-bs-toggle="collapse" data-bs-target="#advancedInventoryFilters">
+            <i class="fas fa-sliders-h me-1"></i> Advanced
+          </button>
+          <a href="/inventory" class="btn btn-sm btn-secondary shadow-sm px-3">
+            <i class="fas fa-undo me-1"></i> Reset
+          </a>
+        </div>
+        
+        <div class="collapse" id="advancedInventoryFilters">
+          <div class="row g-3 mt-1">
+            <div class="col-md-2">
+              <label for="color" class="form-label small fw-bold">Color</label>
+              <input type="text" class="form-control form-control-sm" id="color" name="color" value="<%= filters.color || '' %>">
+            </div>
+            <div class="col-md-2">
+              <label for="minPrice" class="form-label small fw-bold">Min Price</label>
+              <input type="number" class="form-control form-control-sm" id="minPrice" name="minPrice" value="<%= filters.minPrice || '' %>">
+            </div>
+            <div class="col-md-2">
+              <label for="maxPrice" class="form-label small fw-bold">Max Price</label>
+              <input type="number" class="form-control form-control-sm" id="maxPrice" name="maxPrice" value="<%= filters.maxPrice || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label for="startDate" class="form-label small fw-bold">Created From</label>
+              <input type="date" class="form-control form-control-sm" id="startDate" name="startDate" value="<%= filters.startDate || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label for="endDate" class="form-label small fw-bold">Created To</label>
+              <input type="date" class="form-control form-control-sm" id="endDate" name="endDate" value="<%= filters.endDate || '' %>">
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Size</th>
+              <th>Color</th>
+              <th>Cost Price</th>
+              <th>Selling Price</th>
+              <th>Quantity</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (products && products.length > 0) { %>
+              <% products.forEach(product => { %>
+                <tr>
+                  <td>
+                    <img src="<%= product.image %>" alt="<%= product.name %>" class="img-thumbnail" style="max-height: 40px;">
+                  </td>
+                  <td><%= product.name %></td>
+                  <td><%= product.category ? product.category.name : 'Uncategorized' %></td>
+                  <td><%= product.size || 'N/A' %></td>
+                  <td>
+                    <% if (product.color) { %>
+                      <% 
+                        let colorValue = product.color.toLowerCase().replace(/[^a-z0-9#]/g, '');
+                        // Validate color - if it doesn't start with # and isn't a valid color name, skip the style
+                        let isValidColor = false;
+                        if (colorValue.startsWith('#')) {
+                          // Basic hex color validation
+                          isValidColor = /^#[0-9a-f]{3,6}$/.test(colorValue);
+                        } else if (['red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink', 'brown', 'black', 'white', 'gray', 'grey'].includes(colorValue)) {
+                          isValidColor = true;
+                        }
+                      %>
+                      <% if (isValidColor) { %>
+                        <span class="color-swatch" data-color="<%= colorValue %>"></span>
+                      <% } %>
+                      <%= product.color %>
+                    <% } else { %>
+                      N/A
+                    <% } %>
+                  </td>
+                  <td>₹<%= product.costPrice ? product.costPrice.toFixed(2) : '0.00' %></td>
+                  <td>₹<%= product.sellingPrice ? product.sellingPrice.toFixed(2) : '0.00' %></td>
+                  <td><%= product.quantity || 0 %></td>
+                  <td>
+                    <% if (product.quantity === 0) { %>
+                      <span class="badge bg-danger">Out of Stock</span>
+                    <% } else if (product.quantity <= (parseInt(process.env.LOW_STOCK_THRESHOLD) || 5)) { %>
+                      <span class="badge bg-warning">Low Stock</span>
+                    <% } else { %>
+                      <span class="badge bg-success">Available</span>
+                    <% } %>
+                  </td>
+                  <td><%= new Date(product.createdAt).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="10" class="text-center">No products found</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .color-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    margin-right: 5px;
+    border: 1px solid #ddd;
+    vertical-align: middle;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Apply colors to color swatches
+    const colorSwatches = document.querySelectorAll('.color-swatch[data-color]');
+    colorSwatches.forEach(function(swatch) {
+      const color = swatch.getAttribute('data-color');
+      if (color) {
+        swatch.style.backgroundColor = color;
+      }
+    });
+  });
+</script>

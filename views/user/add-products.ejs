@@ -1,0 +1,27 @@
+<h1>Add Product</h1>
+
+<form action="/user/add-product" method="POST">
+
+    <!-- PRODUCT NAME -->
+    <input type="text" name="name" placeholder="Product Name" required />
+    <br><br>
+
+    <!-- IMAGE URL -->
+    <input type="text" name="image" placeholder="Image URL (optional)" />
+    <br><br>
+
+    <!-- COLOR -->
+    <input type="text" name="color" placeholder="Color (e.g. red, black)" />
+    <br><br>
+
+    <!-- ORIGINAL PRICE -->
+    <input type="number" name="originalPrice" placeholder="Original Price" required />
+    <br><br>
+
+    <!-- SALE PRICE -->
+    <input type="number" name="salePrice" placeholder="Sale Price" required />
+    <br><br>
+
+    <button type="submit">Add Product</button>
+
+</form>
