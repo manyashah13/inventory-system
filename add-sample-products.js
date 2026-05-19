@@ -21,263 +21,71 @@ async function addProducts() {
     }
 
     // Get or create categories
-    let menCategory = await Category.findOne({ name: 'Men' });
-    if (!menCategory) {
-      menCategory = await Category.create({ name: 'Men', createdBy: adminUser._id });
+    let shirtsCategory = await Category.findOne({ name: 'Gents Shirts' });
+    if (!shirtsCategory) {
+      shirtsCategory = await Category.create({ name: 'Gents Shirts', createdBy: adminUser._id });
     }
 
-    // Sample products - 20 Men's Linen Shirts with product-specific images
+    let pantsCategory = await Category.findOne({ name: 'Gents Pants' });
+    if (!pantsCategory) {
+      pantsCategory = await Category.create({ name: 'Gents Pants', createdBy: adminUser._id });
+    }
+
+    let tshirtsCategory = await Category.findOne({ name: 'Gents T-Shirts' });
+    if (!tshirtsCategory) {
+      tshirtsCategory = await Category.create({ name: 'Gents T-Shirts', createdBy: adminUser._id });
+    }
+
+    // Sample products - Gents Wear Collection (30 products total)
     const products = [
-      {
-        name: 'Premium White Pure Linen Dress Shirt',
-        category: menCategory._id,
-        costPrice: 1200,
-        sellingPrice: 899,
-        color: 'White',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1591047990975-a582a0b3c7c1',
-        status: 'Available',
-        quantity: 40,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Off-White 100% Linen Casual Shirt',
-        category: menCategory._id,
-        costPrice: 1100,
-        sellingPrice: 799,
-        color: 'Off-White',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1552764224-5b0eca6c853f',
-        status: 'Available',
-        quantity: 35,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Cream Beige Lightweight Linen Shirt',
-        category: menCategory._id,
-        costPrice: 950,
-        sellingPrice: 699,
-        color: 'Cream Beige',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10',
-        status: 'Available',
-        quantity: 38,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Khaki Linen Summer Shirt',
-        category: menCategory._id,
-        costPrice: 900,
-        sellingPrice: 649,
-        color: 'Khaki',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1596228125502-9934bd9e57fa',
-        status: 'Available',
-        quantity: 45,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Light Blue Pure Linen Casual Shirt',
-        category: menCategory._id,
-        costPrice: 1050,
-        sellingPrice: 749,
-        color: 'Light Blue',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1610530498792-361e9d86f81c',
-        status: 'Available',
-        quantity: 42,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Navy Blue Premium Linen Formal Shirt',
-        category: menCategory._id,
-        costPrice: 1300,
-        sellingPrice: 999,
-        color: 'Navy Blue',
-        size: 'XL',
-        image: 'https://images.unsplash.com/photo-1589991675029-4e4f86e2bd42',
-        status: 'Available',
-        quantity: 30,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Charcoal Grey Linen Dress Shirt',
-        category: menCategory._id,
-        costPrice: 1150,
-        sellingPrice: 849,
-        color: 'Charcoal Grey',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35',
-        status: 'Available',
-        quantity: 33,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Sage Green Linen Summer Shirt',
-        category: menCategory._id,
-        costPrice: 1000,
-        sellingPrice: 729,
-        color: 'Sage Green',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1598462208695-eae2d26e0979',
-        status: 'Available',
-        quantity: 37,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Olive Green Premium Linen Shirt',
-        category: menCategory._id,
-        costPrice: 1100,
-        sellingPrice: 799,
-        color: 'Olive Green',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1606479773439-f59f92995d7d',
-        status: 'Available',
-        quantity: 28,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Dusty Pink Linen Casual Shirt',
-        category: menCategory._id,
-        costPrice: 950,
-        sellingPrice: 699,
-        color: 'Dusty Pink',
-        size: 'S',
-        image: 'https://images.unsplash.com/photo-1597990880640-88bf1c84d3d5',
-        status: 'Available',
-        quantity: 25,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Powder Blue 100% Linen Shirt',
-        category: menCategory._id,
-        costPrice: 1050,
-        sellingPrice: 749,
-        color: 'Powder Blue',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
-        status: 'Available',
-        quantity: 40,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Stone Grey Lightweight Linen Shirt',
-        category: menCategory._id,
-        costPrice: 950,
-        sellingPrice: 699,
-        color: 'Stone Grey',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1551474093-5ec172a6ad0e',
-        status: 'Available',
-        quantity: 32,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Rust Orange Linen Casual Shirt',
-        category: menCategory._id,
-        costPrice: 1000,
-        sellingPrice: 729,
-        color: 'Rust Orange',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1551621521-c3bab6c7e312',
-        status: 'Available',
-        quantity: 26,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Taupe Pure Linen Dress Shirt',
-        category: menCategory._id,
-        costPrice: 1150,
-        sellingPrice: 849,
-        color: 'Taupe',
-        size: 'XL',
-        image: 'https://images.unsplash.com/photo-1596748212624-86c9bcad0b56',
-        status: 'Available',
-        quantity: 35,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Light Maroon Linen Premium Shirt',
-        category: menCategory._id,
-        costPrice: 1100,
-        sellingPrice: 799,
-        color: 'Light Maroon',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1559070228-a7f3abf37f6e',
-        status: 'Available',
-        quantity: 29,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Golden Yellow Linen Summer Shirt',
-        category: menCategory._id,
-        costPrice: 950,
-        sellingPrice: 699,
-        color: 'Golden Yellow',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1537832066117-10b1deb75e2f',
-        status: 'Available',
-        quantity: 44,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Pale Purple Linen Casual Shirt',
-        category: menCategory._id,
-        costPrice: 1000,
-        sellingPrice: 729,
-        color: 'Pale Purple',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1615572154076-5f51f1d66925',
-        status: 'Available',
-        quantity: 22,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Terracotta Linen Professional Shirt',
-        category: menCategory._id,
-        costPrice: 1050,
-        sellingPrice: 749,
-        color: 'Terracotta',
-        size: 'S',
-        image: 'https://images.unsplash.com/photo-1516987682522-eb0f6dfdd5e8',
-        status: 'Available',
-        quantity: 27,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Light Turquoise Linen Summer Shirt',
-        category: menCategory._id,
-        costPrice: 950,
-        sellingPrice: 699,
-        color: 'Light Turquoise',
-        size: 'L',
-        image: 'https://images.unsplash.com/photo-1595777707802-221f8b831b87',
-        status: 'Available',
-        quantity: 39,
-        createdBy: adminUser._id
-      },
-      {
-        name: 'Ecru Natural 100% Pure Linen Shirt',
-        category: menCategory._id,
-        costPrice: 1200,
-        sellingPrice: 899,
-        color: 'Ecru',
-        size: 'M',
-        image: 'https://images.unsplash.com/photo-1520006955023-f8e0c472c4f0',
-        status: 'Available',
-        quantity: 36,
-        createdBy: adminUser._id
-      }
+      // ============ GENTS SHIRTS (10 products) ============
+      { name: 'Classic White Casual Shirt', category: shirtsCategory._id, costPrice: 1200, sellingPrice: 899, color: 'White', size: 'M', image: 'https://images.unsplash.com/photo-1591047990975-a582a0b3c7c1?w=500&h=600&fit=crop', status: 'Available', quantity: 50, createdBy: adminUser._id },
+      { name: 'Navy Blue Formal Shirt', category: shirtsCategory._id, costPrice: 1400, sellingPrice: 999, color: 'Navy Blue', size: 'L', image: 'https://images.unsplash.com/photo-1535577671682-0c2b0f5d9f7c?w=500&h=600&fit=crop', status: 'Available', quantity: 45, createdBy: adminUser._id },
+      { name: 'Sky Blue Casual Shirt', category: shirtsCategory._id, costPrice: 1100, sellingPrice: 799, color: 'Sky Blue', size: 'M', image: 'https://images.unsplash.com/photo-1610530498792-361e9d86f81c?w=500&h=600&fit=crop', status: 'Available', quantity: 48, createdBy: adminUser._id },
+      { name: 'Black Office Shirt', category: shirtsCategory._id, costPrice: 1300, sellingPrice: 949, color: 'Black', size: 'XL', image: 'https://images.unsplash.com/photo-1548769860-cb92080a891b?w=500&h=600&fit=crop', status: 'Available', quantity: 40, createdBy: adminUser._id },
+      { name: 'Maroon Casual Shirt', category: shirtsCategory._id, costPrice: 1150, sellingPrice: 849, color: 'Maroon', size: 'S', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=500&h=600&fit=crop', status: 'Available', quantity: 35, createdBy: adminUser._id },
+      { name: 'Grey Melange Shirt', category: shirtsCategory._id, costPrice: 1000, sellingPrice: 729, color: 'Grey', size: 'L', image: 'https://images.unsplash.com/photo-1551474093-5ec172a6ad0e?w=500&h=600&fit=crop', status: 'Available', quantity: 42, createdBy: adminUser._id },
+      { name: 'Printed Casual Shirt', category: shirtsCategory._id, costPrice: 950, sellingPrice: 699, color: 'Multi-Color', size: 'M', image: 'https://images.unsplash.com/photo-1596748212624-86c9bcad0b56?w=500&h=600&fit=crop', status: 'Available', quantity: 38, createdBy: adminUser._id },
+      { name: 'Green Casual Shirt', category: shirtsCategory._id, costPrice: 1050, sellingPrice: 749, color: 'Green', size: 'M', image: 'https://images.unsplash.com/photo-1598462208695-eae2d26e0979?w=500&h=600&fit=crop', status: 'Available', quantity: 46, createdBy: adminUser._id },
+      { name: 'Brown Formal Shirt', category: shirtsCategory._id, costPrice: 1200, sellingPrice: 899, color: 'Brown', size: 'L', image: 'https://images.unsplash.com/photo-1606479773439-f59f92995d7d?w=500&h=600&fit=crop', status: 'Available', quantity: 33, createdBy: adminUser._id },
+      { name: 'Sand Beige Shirt', category: shirtsCategory._id, costPrice: 1100, sellingPrice: 799, color: 'Beige', size: 'M', image: 'https://images.unsplash.com/photo-1596228125502-9934bd9e57fa?w=500&h=600&fit=crop', status: 'Available', quantity: 40, createdBy: adminUser._id },
+
+      // ============ GENTS PANTS (10 products) ============
+      { name: 'Black Formal Trousers', category: pantsCategory._id, costPrice: 1800, sellingPrice: 1299, color: 'Black', size: '32', image: 'https://images.unsplash.com/photo-1473286169901-66abfbb2f34a?w=500&h=600&fit=crop', status: 'Available', quantity: 50, createdBy: adminUser._id },
+      { name: 'Navy Blue Formal Pants', category: pantsCategory._id, costPrice: 1750, sellingPrice: 1249, color: 'Navy Blue', size: '34', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 48, createdBy: adminUser._id },
+      { name: 'Blue Denim Jeans', category: pantsCategory._id, costPrice: 1400, sellingPrice: 999, color: 'Dark Blue', size: '32', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 55, createdBy: adminUser._id },
+      { name: 'Light Blue Denim Jeans', category: pantsCategory._id, costPrice: 1350, sellingPrice: 949, color: 'Light Blue', size: '34', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 52, createdBy: adminUser._id },
+      { name: 'Grey Casual Pants', category: pantsCategory._id, costPrice: 1300, sellingPrice: 899, color: 'Grey', size: '32', image: 'https://images.unsplash.com/photo-1473286169901-66abfbb2f34a?w=500&h=600&fit=crop', status: 'Available', quantity: 45, createdBy: adminUser._id },
+      { name: 'Khaki Chino Pants', category: pantsCategory._id, costPrice: 1200, sellingPrice: 849, color: 'Khaki', size: '34', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 50, createdBy: adminUser._id },
+      { name: 'Beige Chino Pants', category: pantsCategory._id, costPrice: 1250, sellingPrice: 899, color: 'Beige', size: '32', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 48, createdBy: adminUser._id },
+      { name: 'Maroon Casual Pants', category: pantsCategory._id, costPrice: 1150, sellingPrice: 799, color: 'Maroon', size: '34', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 42, createdBy: adminUser._id },
+      { name: 'Black Premium Jeans', category: pantsCategory._id, costPrice: 1500, sellingPrice: 1099, color: 'Black', size: '32', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 46, createdBy: adminUser._id },
+      { name: 'Green Casual Pants', category: pantsCategory._id, costPrice: 1300, sellingPrice: 899, color: 'Green', size: '34', image: 'https://images.unsplash.com/photo-1542272604-787c62d465d1?w=500&h=600&fit=crop', status: 'Available', quantity: 44, createdBy: adminUser._id },
+
+      // ============ GENTS T-SHIRTS (10 products) ============
+      { name: 'White Cotton T-Shirt', category: tshirtsCategory._id, costPrice: 400, sellingPrice: 299, color: 'White', size: 'M', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&h=600&fit=crop', status: 'Available', quantity: 100, createdBy: adminUser._id },
+      { name: 'Black Classic T-Shirt', category: tshirtsCategory._id, costPrice: 400, sellingPrice: 299, color: 'Black', size: 'L', image: 'https://images.unsplash.com/photo-1503341338985-b7367ef88b39?w=500&h=600&fit=crop', status: 'Available', quantity: 95, createdBy: adminUser._id },
+      { name: 'Navy Blue T-Shirt', category: tshirtsCategory._id, costPrice: 400, sellingPrice: 299, color: 'Navy Blue', size: 'M', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=600&fit=crop', status: 'Available', quantity: 90, createdBy: adminUser._id },
+      { name: 'Grey Melange T-Shirt', category: tshirtsCategory._id, costPrice: 450, sellingPrice: 349, color: 'Grey', size: 'L', image: 'https://images.unsplash.com/photo-1506577773555-b3665941c894?w=500&h=600&fit=crop', status: 'Available', quantity: 85, createdBy: adminUser._id },
+      { name: 'Red Printed T-Shirt', category: tshirtsCategory._id, costPrice: 500, sellingPrice: 399, color: 'Red', size: 'M', image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&h=600&fit=crop', status: 'Available', quantity: 80, createdBy: adminUser._id },
+      { name: 'Green Casual T-Shirt', category: tshirtsCategory._id, costPrice: 400, sellingPrice: 299, color: 'Green', size: 'S', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&h=600&fit=crop', status: 'Available', quantity: 75, createdBy: adminUser._id },
+      { name: 'Blue Graphic T-Shirt', category: tshirtsCategory._id, costPrice: 550, sellingPrice: 449, color: 'Blue', size: 'M', image: 'https://images.unsplash.com/photo-1503341338985-b7367ef88b39?w=500&h=600&fit=crop', status: 'Available', quantity: 88, createdBy: adminUser._id },
+      { name: 'Orange Casual T-Shirt', category: tshirtsCategory._id, costPrice: 400, sellingPrice: 299, color: 'Orange', size: 'L', image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=600&fit=crop', status: 'Available', quantity: 82, createdBy: adminUser._id },
+      { name: 'Purple Trendy T-Shirt', category: tshirtsCategory._id, costPrice: 500, sellingPrice: 399, color: 'Purple', size: 'M', image: 'https://images.unsplash.com/photo-1506577773555-b3665941c894?w=500&h=600&fit=crop', status: 'Available', quantity: 78, createdBy: adminUser._id },
+      { name: 'Maroon Premium T-Shirt', category: tshirtsCategory._id, costPrice: 500, sellingPrice: 399, color: 'Maroon', size: 'L', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&h=600&fit=crop', status: 'Available', quantity: 86, createdBy: adminUser._id }
     ];
 
-    // Remove existing products (optional - comment out if you want to keep them)
+    // Remove existing products
     await Product.deleteMany({});
     console.log('✅ Old products cleared');
 
     // Insert new products
     await Product.insertMany(products);
-    console.log('✅ 20 men\'s linen shirts added successfully!');
-    console.log('🎯 Category created: Men');
+    console.log('✅ 30 gents wear products added successfully!');
+    console.log('🎯 Categories created:');
+    console.log('   - Gents Shirts (10 products)');
+    console.log('   - Gents Pants (10 products)');
+    console.log('   - Gents T-Shirts (10 products)');
     console.log('📱 Go to: http://localhost:3000/user/products');
     
     mongoose.connection.close();

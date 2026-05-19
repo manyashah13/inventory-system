@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 
 // Controllers
-const { getHome, getProducts } = require('../controllers/userHomeController');
+const { getHome, getProducts, getSizeGuide, getContactUs, getReturnsAndExchanges, getShippingInfo } = require('../controllers/userHomeController');
 const { getProductDetails } = require('../controllers/userProductController');
 const {
   getCart,
@@ -40,8 +40,12 @@ const {
 
 // ================= HOME & PRODUCTS =================
 router.get('/home', protect, getHome);
-router.get('/products', getProducts);  // Public - no auth required
-router.get('/product/:id', getProductDetails);  // Public - no auth required
+router.get('/products', optionalAuth, getProducts);  // Optional auth - browsable by all, but logged-in users are detected
+router.get('/product/:id', optionalAuth, getProductDetails);  // Optional auth - browsable by all
+router.get('/size-guide', getSizeGuide); // Public size guide page
+router.get('/contact-us', getContactUs); // Public contact us page
+router.get('/returns-exchanges', getReturnsAndExchanges); // Public returns and exchanges page
+router.get('/shipping-info', getShippingInfo); // Public shipping info page
 
 // ================= CART ROUTES =================
 router.get('/cart', getCart);
@@ -64,11 +68,11 @@ router.post('/order/:orderId/cancel', protect, cancelOrder);
 router.get('/order-stats', protect, getOrderStats);
 
 // ================= WISHLIST ROUTES =================
-router.get('/wishlist', protect, getWishlist);
-router.post('/wishlist/add', protect, addToWishlist);
-router.delete('/wishlist/remove/:productId', protect, removeFromWishlist);
-router.delete('/wishlist/clear', protect, clearWishlist);
-router.get('/wishlist/count', protect, getWishlistCount);
+router.get('/wishlist', optionalAuth, getWishlist);
+router.post('/wishlist/add', optionalAuth, addToWishlist);
+router.delete('/wishlist/remove/:productId', optionalAuth, removeFromWishlist);
+router.delete('/wishlist/clear', optionalAuth, clearWishlist);
+router.get('/wishlist/count', optionalAuth, getWishlistCount);
 
 // ================= PROFILE ROUTES =================
 router.get('/profile', protect, getUserProfile);

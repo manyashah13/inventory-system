@@ -17,7 +17,11 @@ const connectDB = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
 
 // Load ENV
-dotenv.config({ path: './config/.env' });
+dotenv.config();
+// Fallback to config/.env if no env vars loaded
+if (!process.env.MONGO_URI) {
+  dotenv.config({ path: path.join(__dirname, 'config', '.env') });
+}
 
 // Connect Database
 connectDB();
@@ -94,6 +98,7 @@ app.use((req, res, next) => {
 
 
 // ================= STATIC FILES =================
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 app.use(express.static(path.join(__dirname, 'public')));
 
 

@@ -1,5 +1,109 @@
 // Main JavaScript file for the Stock Management System
 
+// ============================================
+// CUSTOM NOTIFICATION SYSTEM (Replaces alert())
+// ============================================
+function showNotification(message, type = 'info', duration = 3000) {
+  // Create notification container if it doesn't exist
+  let container = document.getElementById('notification-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'notification-container';
+    document.body.appendChild(container);
+  }
+
+  // Create notification element
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  
+  // Set icon based on type
+  let icon = 'info-circle';
+  if (type === 'success') icon = 'check-circle';
+  if (type === 'error') icon = 'times-circle';
+  if (type === 'warning') icon = 'exclamation-circle';
+  
+  notification.innerHTML = `
+    <div class="notification-content">
+      <i class="fas fa-${icon}"></i>
+      <span>${message}</span>
+    </div>
+  `;
+  
+  container.appendChild(notification);
+
+  // Trigger animation
+  setTimeout(() => notification.classList.add('show'), 10);
+
+  // Auto-remove after duration
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, duration);
+}
+
+// ============================================
+// CUSTOM CONFIRMATION DIALOG (Replaces confirm())
+// ============================================
+function showConfirmation(message, onConfirm, onCancel) {
+  // Create modal backdrop
+  const backdrop = document.createElement('div');
+  backdrop.className = 'confirm-backdrop';
+  
+  // Create modal dialog
+  const modal = document.createElement('div');
+  modal.className = 'confirm-modal';
+  modal.innerHTML = `
+    <div class="confirm-header">
+      <i class="fas fa-question-circle"></i>
+      <span>Confirmation</span>
+    </div>
+    <div class="confirm-body">
+      <p>${message}</p>
+    </div>
+    <div class="confirm-footer">
+      <button class="btn-cancel" type="button">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+      <button class="btn-confirm" type="button">
+        <i class="fas fa-check"></i> Confirm
+      </button>
+    </div>
+  `;
+  
+  backdrop.appendChild(modal);
+  document.body.appendChild(backdrop);
+
+  // Handle buttons
+  const cancelBtn = modal.querySelector('.btn-cancel');
+  const confirmBtn = modal.querySelector('.btn-confirm');
+  
+  function cleanup() {
+    backdrop.classList.remove('show');
+    setTimeout(() => backdrop.remove(), 300);
+  }
+  
+  cancelBtn.addEventListener('click', function() {
+    cleanup();
+    if (onCancel) onCancel();
+  });
+  
+  confirmBtn.addEventListener('click', function() {
+    cleanup();
+    if (onConfirm) onConfirm();
+  });
+  
+  // Close on backdrop click
+  backdrop.addEventListener('click', function(e) {
+    if (e.target === backdrop) {
+      cleanup();
+      if (onCancel) onCancel();
+    }
+  });
+  
+  // Trigger animation
+  setTimeout(() => backdrop.classList.add('show'), 10);
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   // Initialize Bootstrap tooltips
   const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));

@@ -184,7 +184,7 @@
       
       if (isNaN(quantity) || quantity <= 0) {
         e.preventDefault();
-        alert('Please enter a valid quantity greater than 0.');
+        showNotification('Please enter a valid quantity greater than 0.', 'warning');
       }
     });
   });

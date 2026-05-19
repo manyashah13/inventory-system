@@ -1,21 +1,48 @@
-<div class="row">
-    <!-- Wishlist Items -->
-    <div class="col-lg-8">
+<%
+    const validWishlistItems = (wishlist && wishlist.items ? wishlist.items : []).filter(item => item && item.product);
+    const wishlistTotalValue = validWishlistItems.reduce((sum, item) => sum + item.product.costPrice, 0);
+    const wishlistPrices = validWishlistItems.map(item => item.product.costPrice);
+    const categories = [...new Set(validWishlistItems.map(item => item.product.category?.name).filter(Boolean))];
+%>
+
+<style>
+    .wishlist-shell {
+        justify-content: center;
+    }
+
+    .wishlist-shell-empty > .wishlist-main {
+        width: min(100%, 860px);
+        flex: 0 0 auto;
+    }
+
+    .product-price .original-price {
+        font-size: 14px;
+        color: #999;
+        text-decoration: line-through;
+        margin-right: 8px;
+    }
+    .product-price .sale-price {
+        font-size: 18px;
+        font-weight: 700;
+        color: #e74a3b;
+    }
+</style>
+
+<div class="row wishlist-shell <%= validWishlistItems.length ? '' : 'wishlist-shell-empty' %>">
+    <div class="<%= validWishlistItems.length ? 'col-lg-8' : 'wishlist-main' %>">
         <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px;">
             <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">My Wishlist</h2>
 
-            <% if (typeof wishlist !== 'undefined' && wishlist.items && wishlist.items.length) { %>
-                <!-- Items Count -->
+            <% if (validWishlistItems.length) { %>
                 <p style="color: #999; margin-bottom: 30px; font-size: 14px;">
-                    You have <strong><%= wishlist.items.length %></strong> item<%= wishlist.items.length > 1 ? 's' : '' %> in your wishlist
+                    You have <strong><%= validWishlistItems.length %></strong> item<%= validWishlistItems.length > 1 ? 's' : '' %> in your wishlist
                 </p>
 
-                <!-- Wishlist Items Grid -->
                 <div class="products-grid">
-                    <% wishlist.items.forEach(item => { %>
+                    <% validWishlistItems.forEach(item => { %>
                         <div class="product-card">
                             <div class="product-image-container">
-                                <img src="<%= item.product.image %>" alt="<%= item.product.name %>" class="product-image">
+                                <img src="<%= item.product.image && item.product.image.trim() ? item.product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= item.product.name %>" class="product-image" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
                                 <div class="product-overlay">
                                     <a href="/user/product/<%= item.product._id %>" class="product-btn btn-view">
                                         <i class="fas fa-eye"></i> View
@@ -29,9 +56,9 @@
                                 <div class="product-name"><%= item.product.name %></div>
                                 <div class="product-color"><%= item.product.color %></div>
                                 <div class="product-price">
-                                    <span class="original-price">₹<%= item.product.costPrice %></span>
-                                    <span class="sale-price">₹<%= item.product.sellingPrice %></span>
-                                    <% let discount = Math.round(((item.product.costPrice - item.product.sellingPrice) / item.product.costPrice) * 100); %>
+                                    <span class="original-price">₹<%= item.product.sellingPrice %></span>
+                                    <span class="sale-price">₹<%= item.product.costPrice %></span>
+                                    <% let discount = Math.round(((item.product.sellingPrice - item.product.costPrice) / item.product.sellingPrice) * 100); %>
                                     <% if (discount > 0) { %>
                                         <span class="discount-badge"><%= discount %>% OFF</span>
                                     <% } %>
@@ -44,7 +71,6 @@
                     <% }); %>
                 </div>
 
-                <!-- Action Buttons -->
                 <div style="display: flex; gap: 15px; margin-top: 30px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
                     <a href="/user/products" class="btn btn-outline-primary btn-lg" style="flex: 1; font-weight: 600;">
                         <i class="fas fa-arrow-left"></i> Continue Shopping
@@ -54,7 +80,6 @@
                     </button>
                 </div>
             <% } else { %>
-                <!-- Empty Wishlist -->
                 <div style="text-align: center; padding: 60px 20px;">
                     <i class="far fa-heart" style="font-size: 64px; color: #ddd; margin-bottom: 20px;"></i>
                     <h3 style="color: #999; margin-bottom: 10px;">Your Wishlist is Empty</h3>
@@ -67,42 +92,35 @@
         </div>
     </div>
 
-    <!-- Sidebar -->
-    <% if (typeof wishlist !== 'undefined' && wishlist.items && wishlist.items.length) { %>
+    <% if (validWishlistItems.length) { %>
         <div class="col-lg-4">
             <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: sticky; top: 100px;">
                 <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #333;">Wishlist Info</h3>
 
-                <!-- Stats -->
                 <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
                         <span style="color: #666;">Total Items</span>
-                        <span style="font-weight: 700; color: #667eea; font-size: 18px;"><%= wishlist.items.length %></span>
+                        <span style="font-weight: 700; color: #667eea; font-size: 18px;"><%= validWishlistItems.length %></span>
                     </div>
                     
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: #666;">Total Value</span>
                         <span style="font-weight: 700; color: #333;">
-                            ₹<%= wishlist.items.reduce((sum, item) => sum + item.product.sellingPrice, 0) %>
+                            ₹<%= wishlistTotalValue %>
                         </span>
                     </div>
                 </div>
 
-                <!-- Price Range -->
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
                     <h5 style="margin: 0 0 10px 0; color: #333; font-weight: 600; font-size: 14px;">Price Range</h5>
                     <p style="margin: 0; color: #999; font-size: 13px;">
-                        ₹<%= Math.min(...wishlist.items.map(item => item.product.sellingPrice)) %> - ₹<%= Math.max(...wishlist.items.map(item => item.product.sellingPrice)) %>
+                        ₹<%= wishlistPrices.length ? Math.min(...wishlistPrices) : 0 %> - ₹<%= wishlistPrices.length ? Math.max(...wishlistPrices) : 0 %>
                     </p>
                 </div>
 
-                <!-- Categories -->
                 <div style="background: #f8f9fa; padding: 15px; border-radius: 4px;">
                     <h5 style="margin: 0 0 10px 0; color: #333; font-weight: 600; font-size: 14px;">Categories</h5>
                     <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                        <% 
-                            const categories = [...new Set(wishlist.items.map(item => item.product.category?.name).filter(Boolean))];
-                        %>
                         <% categories.forEach(category => { %>
                             <span style="background: #ddd; color: #666; padding: 4px 8px; border-radius: 3px; font-size: 12px;">
                                 <%= category %>
@@ -117,66 +135,57 @@
 
 <script>
     function removeFromWishlistBtn(productId) {
-        fetch('/user/wishlist/remove/' + productId, {
-            method: 'DELETE'
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert(data.message || 'Error removing from wishlist');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error removing from wishlist');
-        });
-    }
-
-    function clearWishlist() {
-        if (confirm('Are you sure you want to clear your entire wishlist?')) {
-            fetch('/user/wishlist/clear', {
+        showConfirmation('Are you sure you want to remove this item from wishlist?', function() {
+            fetch('/user/wishlist/remove/' + productId, {
                 method: 'DELETE'
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.success) {
-                    location.reload();
+                    showNotification('Item removed from wishlist', 'success');
+                    updateWishlistCount();
+                    setTimeout(() => location.reload(), 500);
                 } else {
-                    alert(data.message || 'Error clearing wishlist');
+                    showNotification(data.message || 'Error removing from wishlist', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error clearing wishlist');
+                showNotification('Error removing from wishlist: ' + error.message, 'error');
             });
-        }
+        });
     }
 
-    function quickAddToCart(productId, quantity) {
-        fetch('/user/cart/add', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                productId: productId,
-                quantity: quantity
+    function clearWishlist() {
+        showConfirmation('Are you sure you want to clear your entire wishlist?', function() {
+            fetch('/user/wishlist/clear', {
+                method: 'DELETE'
             })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('Product added to cart!');
-                location.reload();
-            } else {
-                alert(data.message || 'Error adding to cart');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error adding to cart');
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showNotification('Wishlist cleared successfully', 'success');
+                    updateWishlistCount();
+                    setTimeout(() => location.reload(), 500);
+                } else {
+                    showNotification(data.message || 'Error clearing wishlist', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Error clearing wishlist: ' + error.message, 'error');
+            });
         });
     }
 </script>
+

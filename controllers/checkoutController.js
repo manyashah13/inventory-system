@@ -3,10 +3,95 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const User = require('../models/User');
 
+const ONLINE_PAYMENT_METHODS = ['Credit Card', 'Debit Card', 'Net Banking', 'UPI'];
+const PAYMENT_METHODS = [...ONLINE_PAYMENT_METHODS, 'Cash on Delivery'];
+
+function normalizePaymentMethod(paymentMethod) {
+  return PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : 'Cash on Delivery';
+}
+
+function validatePaymentDetails(paymentMethod, paymentDetails = {}) {
+  if (paymentMethod === 'Cash on Delivery') {
+    return null;
+  }
+
+  if (paymentMethod === 'Credit Card' || paymentMethod === 'Debit Card') {
+    const cardNumber = String(paymentDetails.cardNumber || '').replace(/\D/g, '');
+    const cardholderName = String(paymentDetails.cardholderName || '').trim();
+    const expiryDate = String(paymentDetails.expiryDate || '').trim();
+
+    if (!/^\d{16}$/.test(cardNumber) && !/^\*{12}\d{4}$/.test(String(paymentDetails.cardNumber || ''))) {
+      return 'Please enter a valid 16-digit card number';
+    }
+
+    if (!cardholderName) {
+      return 'Please enter cardholder name';
+    }
+
+    if (!/^\d{2}\/\d{2}$/.test(expiryDate)) {
+      return 'Please enter expiry date in MM/YY format';
+    }
+  }
+
+  if (paymentMethod === 'UPI') {
+    const upiId = String(paymentDetails.upiId || '').trim();
+    const upiMobile = String(paymentDetails.upiMobile || '').trim();
+
+    if (!/^[a-zA-Z0-9._-]+@[a-zA-Z]{3,}$/.test(upiId)) {
+      return 'Please enter a valid UPI ID';
+    }
+
+    if (!/^\d{10}$/.test(upiMobile)) {
+      return 'Please enter a valid 10-digit UPI mobile number';
+    }
+  }
+
+  if (paymentMethod === 'Net Banking') {
+    if (!String(paymentDetails.bank || '').trim()) {
+      return 'Please select your bank';
+    }
+
+    if (!['Savings', 'Current'].includes(paymentDetails.accountType)) {
+      return 'Please select account type';
+    }
+  }
+
+  return null;
+}
+
+function sanitizePaymentDetails(paymentMethod, paymentDetails = {}) {
+  const sanitized = { method: paymentMethod };
+
+  if (paymentMethod === 'Credit Card' || paymentMethod === 'Debit Card') {
+    const digits = String(paymentDetails.cardNumber || '').replace(/\D/g, '');
+    const lastFour = digits ? digits.slice(-4) : String(paymentDetails.cardNumber || '').slice(-4);
+    sanitized.cardNumber = lastFour;
+    sanitized.cardholderName = String(paymentDetails.cardholderName || '').trim();
+    sanitized.expiryDate = String(paymentDetails.expiryDate || '').trim();
+  } else if (paymentMethod === 'UPI') {
+    sanitized.upiId = String(paymentDetails.upiId || '').trim();
+    sanitized.upiMobile = String(paymentDetails.upiMobile || '').trim();
+  } else if (paymentMethod === 'Net Banking') {
+    sanitized.bank = String(paymentDetails.bank || '').trim();
+    sanitized.accountType = paymentDetails.accountType;
+  }
+
+  return sanitized;
+}
+
 exports.getCheckout = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ user: req.user._id })
+    let cart = await Cart.findOne({ user: req.user._id })
       .populate('items.product');
+
+    // Fallback for users who may have populated cart via sessionId (guest) before logging in
+    if ((!cart || cart.items.length === 0) && req.sessionID) {
+      const sessionCart = await Cart.findOne({ sessionId: req.sessionID })
+        .populate('items.product');
+      if (sessionCart && sessionCart.items.length > 0) {
+        cart = sessionCart;
+      }
+    }
 
     if (!cart || cart.items.length === 0) {
       req.flash('error_msg', 'Your cart is empty');
@@ -16,12 +101,21 @@ exports.getCheckout = async (req, res) => {
     // Get user details
     const user = await User.findById(req.user._id);
 
+    // Calculate shipping charge based on cart total
+    const subtotal = cart.totalPrice || 0;
+    const shippingCharge = subtotal >= 999 ? 0 : 99;
+    const totalAmount = subtotal + shippingCharge;
+
     res.render('user/checkout', {
       layout: 'layouts/userLayout',
       title: 'Checkout',
       cart: cart,
       user: user,
       cartCount: cart.totalItems,
+      subtotal: subtotal,
+      shippingCharge: shippingCharge,
+      totalAmount: totalAmount,
+      isLoggedIn: !!req.user,
       paymentMethods: ['Credit Card', 'Debit Card', 'Net Banking', 'UPI', 'Cash on Delivery']
     });
   } catch (error) {
@@ -45,7 +139,10 @@ exports.processCheckout = async (req, res) => {
       state,
       zipCode,
       country,
-      paymentMethod
+      paymentMethod,
+      paymentDetails,
+      estimatedDeliveryStart,
+      estimatedDeliveryEnd
     } = req.body;
 
     // Validate required fields
@@ -65,8 +162,17 @@ exports.processCheckout = async (req, res) => {
     }
 
     // Get cart
-    const cart = await Cart.findOne({ user: req.user._id })
+    let cart = await Cart.findOne({ user: req.user._id })
       .populate('items.product');
+
+    // Fallback to session cart if user cart is empty
+    if ((!cart || cart.items.length === 0) && req.sessionID) {
+      const sessionCart = await Cart.findOne({ sessionId: req.sessionID })
+        .populate('items.product');
+      if (sessionCart && sessionCart.items.length > 0) {
+        cart = sessionCart;
+      }
+    }
 
     if (!cart || cart.items.length === 0) {
       return res.status(400).json({
@@ -86,6 +192,16 @@ exports.processCheckout = async (req, res) => {
       }
     }
 
+    const normalizedPaymentMethod = normalizePaymentMethod(paymentMethod);
+    const paymentError = validatePaymentDetails(normalizedPaymentMethod, paymentDetails);
+
+    if (paymentError) {
+      return res.status(400).json({
+        success: false,
+        message: paymentError
+      });
+    }
+
     // Create order
     const orderNo = await Order.generateOrderNo();
 
@@ -98,12 +214,18 @@ exports.processCheckout = async (req, res) => {
       size: item.product.size
     }));
 
+    // Calculate shipping charge
+    const shippingCharge = cart.totalPrice >= 999 ? 0 : 99;
+    const finalAmount = cart.totalPrice + shippingCharge;
+
     const order = new Order({
       orderNo: orderNo,
       user: req.user._id,
       items: orderItems,
       totalPrice: cart.totalPrice,
       totalItems: cart.totalItems,
+      shippingCharge: shippingCharge,
+      finalAmount: finalAmount,
       deliveryAddress: {
         fullName: fullName,
         email: email,
@@ -114,9 +236,12 @@ exports.processCheckout = async (req, res) => {
         zipCode: zipCode,
         country: country
       },
-      paymentMethod: paymentMethod || 'Cash on Delivery',
-      paymentStatus: paymentMethod === 'Cash on Delivery' ? 'Pending' : 'Pending',
-      status: 'Pending'
+      paymentMethod: normalizedPaymentMethod,
+      paymentDetails: sanitizePaymentDetails(normalizedPaymentMethod, paymentDetails),
+      paymentStatus: normalizedPaymentMethod === 'Cash on Delivery' ? 'Pending' : 'Completed',
+      status: 'Pending',
+      estimatedDeliveryStart: estimatedDeliveryStart || 'N/A',
+      estimatedDeliveryEnd: estimatedDeliveryEnd || 'N/A'
     });
 
     // Reduce product quantities
@@ -131,8 +256,11 @@ exports.processCheckout = async (req, res) => {
     // Save order
     await order.save();
 
-    // Clear cart
+    // Clear both user and session carts so ordered items do not remain in cart
     await Cart.findOneAndDelete({ user: req.user._id });
+    if (req.sessionID) {
+      await Cart.findOneAndDelete({ sessionId: req.sessionID });
+    }
 
     res.json({
       success: true,
@@ -153,7 +281,14 @@ exports.processCheckout = async (req, res) => {
 
 exports.validateCheckout = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ user: req.user._id });
+    let cart = await Cart.findOne({ user: req.user._id });
+
+    if ((!cart || cart.items.length === 0) && req.sessionID) {
+      const sessionCart = await Cart.findOne({ sessionId: req.sessionID });
+      if (sessionCart && sessionCart.items.length > 0) {
+        cart = sessionCart;
+      }
+    }
 
     if (!cart || cart.items.length === 0) {
       return res.json({ valid: false, message: 'Cart is empty' });
@@ -176,3 +311,6 @@ exports.validateCheckout = async (req, res) => {
     res.status(500).json({ valid: false, message: 'Error validating checkout' });
   }
 };
+
+
+

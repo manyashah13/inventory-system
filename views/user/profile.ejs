@@ -218,7 +218,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Profile updated successfully!');
+                    showNotification('Profile updated successfully!', 'success');
                     // location.reload();
                 } else {
                     alert(data.message || 'Error updating profile');
@@ -226,7 +226,7 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error updating profile');
+                showNotification('Error updating profile', 'error');
             });
     });
 
@@ -238,7 +238,7 @@
         const confirmPassword = document.getElementById('confirmPassword').value;
 
         if (newPassword !== confirmPassword) {
-            alert('Passwords do not match');
+            showNotification('Passwords do not match', 'warning');
             return;
         }
 
@@ -258,7 +258,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Password changed successfully!');
+                    showNotification('Password changed successfully!', 'success');
                     document.getElementById('passwordForm').reset();
                 } else {
                     alert(data.message || 'Error changing password');
@@ -266,16 +266,16 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error changing password');
+                showNotification('Error changing password', 'error');
             });
     });
 
     function deleteAccount() {
-        if (confirm('Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.')) {
-            if (confirm('This is your last warning. Delete account?')) {
+        showConfirmation('Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.', function() {
+            showConfirmation('This is your last warning. Delete account?', function() {
                 // TODO: Implement account deletion
-                alert('Account deletion is not yet implemented. Please contact support.');
-            }
-        }
+                showNotification('Account deletion is not yet implemented. Please contact support.', 'info');
+            });
+        });
     }
 </script>

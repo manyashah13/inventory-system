@@ -21,6 +21,21 @@ const ProductSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  material: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  pattern: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  description: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   costPrice: {
     type: Number,
     required: true,
@@ -34,6 +49,16 @@ const ProductSchema = new mongoose.Schema({
   image: {
     type: String,
     default: '/img/EUWDzZnWsAAXzqB.jpeg'
+  },
+  imageHash: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  seedSource: {
+    type: String,
+    trim: true,
+    default: ''
   },
   quantity: {
     type: Number,

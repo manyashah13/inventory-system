@@ -28,7 +28,7 @@
                         <!-- Phone -->
                         <div class="col-md-6">
                             <label style="display: block; margin-bottom: 8px; font-weight: 500;">Phone Number *</label>
-                            <input type="tel" name="phone" placeholder="10 digit mobile number" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                            <input type="tel" name="phone" placeholder="10 digit mobile number" pattern="[0-9]{10}" maxlength="10" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
                         </div>
 
                         <!-- Address -->
@@ -63,6 +63,40 @@
                     </div>
                 </div>
 
+                <!-- Estimated Delivery Date -->
+                <div style="margin-bottom: 40px; border-top: 2px solid #f0f0f0; padding-top: 30px;">
+                    <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
+                        <i class="fas fa-calendar-alt" style="color: #667eea; margin-right: 10px;"></i>
+                        Delivery Information
+                    </h4>
+                    
+                    <div style="background: #e8f5e9; padding: 20px; border-radius: 4px; margin-bottom: 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="margin: 0 0 5px 0; color: #999; font-size: 14px;">Estimated Delivery Date</p>
+                                <h4 id="estimatedDeliveryDate" style="margin: 0; color: #2e7d32; font-weight: 700; font-size: 18px;">
+                                    <span id="deliveryDateDisplay">7-10 days</span>
+                                </h4>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="margin: 0 0 5px 0; color: #999; font-size: 14px;">Delivery Type</p>
+                                <p style="margin: 0; color: #333; font-weight: 600; font-size: 16px;">
+                                    <i class="fas fa-shipping-fast"></i> Standard Delivery
+                                </p>
+                            </div>
+                        </div>
+                        <p style="margin: 10px 0 0 0; color: #666; font-size: 13px;">
+                            <i class="fas fa-info-circle"></i> 
+                            <% if (shippingCharge === 0) { %>
+                                Free shipping! Orders above ₹999 get free delivery.
+                            <% } else { %>
+                                Shipping charge ₹<%= shippingCharge %>. Free shipping on orders above ₹999.
+                            <% } %>
+                            Tracking details will be sent to your email.
+                        </p>
+                    </div>
+                </div>
+
                 <!-- Payment Method -->
                 <div style="margin-bottom: 40px; border-top: 2px solid #f0f0f0; padding-top: 30px;">
                     <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">
@@ -74,7 +108,7 @@
                         <% paymentMethods.forEach(method => { %>
                             <div style="margin-bottom: 15px;">
                                 <label style="display: flex; align-items: center; padding: 15px; border: 2px solid #ddd; border-radius: 4px; cursor: pointer; transition: 0.3s;">
-                                    <input type="radio" name="paymentMethod" value="<%= method %>" <%= method === 'Cash on Delivery' ? 'checked' : '' %> style="margin-right: 12px; cursor: pointer;">
+                                    <input type="radio" name="paymentMethod" value="<%= method %>" <%= method === 'Cash on Delivery' ? 'checked' : '' %> onchange="updatePaymentMethod(this.value)" style="margin-right: 12px; cursor: pointer;">
                                     <span style="flex: 1; font-weight: 500; color: #333;"><%= method %></span>
                                     <% if (method === 'Cash on Delivery') { %>
                                         <span style="background: #e8f5e9; color: #2e7d32; padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: 600;">Recommended</span>
@@ -83,6 +117,101 @@
                             </div>
                         <% }); %>
                     <% } %>
+                </div>
+
+                <!-- Credit Card / Debit Card Details -->
+                <div id="creditCardDetails" style="display: none; margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 4px; border: 2px solid #e8e8e8;">
+                    <h5 style="font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #333;">Card Details</h5>
+                    
+                    <div class="row g-3">
+                        <!-- Card Number -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Card Number *</label>
+                            <input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" pattern="[0-9\s]{13,19}" maxlength="20" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                            <small style="color: #999;">Enter any 16-digit card number</small>
+                        </div>
+
+                        <!-- Cardholder Name -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Cardholder Name *</label>
+                            <input type="text" id="cardholderName" name="cardholderName" placeholder="Name on card" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- Expiry Date -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Expiry Date (MM/YY) *</label>
+                            <input type="text" id="expiryDate" name="expiryDate" placeholder="MM/YY" pattern="[0-9]{2}/[0-9]{2}" maxlength="5" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                        </div>
+
+                        <!-- CVV -->
+                        <div class="col-md-6">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">CVV *</label>
+                            <input type="text" id="cvv" name="cvv" placeholder="123" pattern="[0-9]{3,4}" maxlength="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                            <small style="color: #999;">3-4 digit code on back of card</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI Details -->
+                <div id="upiDetails" style="display: none; margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 4px; border: 2px solid #e8e8e8;">
+                    <h5 style="font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #333;">UPI Details</h5>
+                    
+                    <div class="row g-3">
+                        <!-- UPI ID -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">UPI ID *</label>
+                            <input type="email" id="upiId" name="upiId" placeholder="yourname@bankname" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                            <small style="color: #999;">Format: username@bankname (e.g., user@paytm)</small>
+                        </div>
+
+                        <!-- Mobile Number -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Registered Mobile Number *</label>
+                            <input type="tel" id="upiMobile" name="upiMobile" placeholder="9876543210" pattern="[0-9]{10}" maxlength="10" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                            <small style="color: #999;">10 digit mobile number linked to UPI</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Net Banking Details -->
+                <div id="netBankingDetails" style="display: none; margin-bottom: 40px; padding: 20px; background: #f8f9fa; border-radius: 4px; border: 2px solid #e8e8e8;">
+                    <h5 style="font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #333;">Net Banking Details</h5>
+                    
+                    <div class="row g-3">
+                        <!-- Bank Selection -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Select Your Bank *</label>
+                            <select id="bankName" name="bankName" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none; font-size: 14px;">
+                                <option value="">-- Select Bank --</option>
+                                <option value="HDFC">HDFC Bank</option>
+                                <option value="ICICI">ICICI Bank</option>
+                                <option value="SBI">State Bank of India</option>
+                                <option value="AXIS">Axis Bank</option>
+                                <option value="KOTAK">Kotak Mahindra Bank</option>
+                                <option value="IDBI">IDBI Bank</option>
+                                <option value="BOI">Bank of India</option>
+                                <option value="PNB">Punjab National Bank</option>
+                                <option value="CANARA">Canara Bank</option>
+                                <option value="YES">YES Bank</option>
+                                <option value="INDUSIND">IndusInd Bank</option>
+                            </select>
+                        </div>
+
+                        <!-- Account Type -->
+                        <div class="col-md-12">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Account Type *</label>
+                            <div style="display: flex; gap: 20px;">
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="accountType" value="Savings" style="margin-right: 8px;">
+                                    <span>Savings</span>
+                                </label>
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="radio" name="accountType" value="Current" style="margin-right: 8px;">
+                                    <span>Current</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Terms & Conditions -->
@@ -116,13 +245,15 @@
             <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 20px;">
                 <% if (typeof cart !== 'undefined' && cart.items && cart.items.length) { %>
                     <% cart.items.forEach(item => { %>
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
-                            <div>
-                                <p style="margin: 0 0 3px 0; color: #333; font-weight: 500; font-size: 14px;"><%= item.product.name %></p>
-                                <p style="margin: 0; color: #999; font-size: 12px;">Qty: <%= item.quantity %></p>
+                        <% if (item.product) { %>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0;">
+                                <div>
+                                    <p style="margin: 0 0 3px 0; color: #333; font-weight: 500; font-size: 14px;"><%= item.product.name %></p>
+                                    <p style="margin: 0; color: #999; font-size: 12px;">Qty: <%= item.quantity %></p>
+                                </div>
+                                <span style="font-weight: 600; color: #333;">₹<%= item.price * item.quantity %></span>
                             </div>
-                            <span style="font-weight: 600; color: #333;">₹<%= item.price * item.quantity %></span>
-                        </div>
+                        <% } %>
                     <% }); %>
                 <% } %>
             </div>
@@ -131,11 +262,17 @@
             <div style="margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                     <span style="color: #666;">Subtotal</span>
-                    <span style="color: #333; font-weight: 600;">₹<%= cart.totalPrice %></span>
+                    <span style="color: #333; font-weight: 600;">₹<%= subtotal %></span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                     <span style="color: #666;">Shipping</span>
-                    <span style="color: #28a745; font-weight: 600;">FREE</span>
+                    <span style="color: <%= shippingCharge === 0 ? '#28a745' : '#e74a3b' %>; font-weight: 600;">
+                        <% if (shippingCharge === 0) { %>
+                            FREE
+                        <% } else { %>
+                            ₹<%= shippingCharge %>
+                        <% } %>
+                    </span>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                     <span style="color: #666;">Discount</span>
@@ -146,7 +283,7 @@
             <!-- Total -->
             <div style="display: flex; justify-content: space-between; padding: 15px 0; border-top: 2px solid #f0f0f0;">
                 <span style="font-weight: 700; font-size: 16px; color: #333;">Total</span>
-                <span style="font-weight: 700; font-size: 20px; color: #667eea;">₹<%= cart.totalPrice %></span>
+                <span style="font-weight: 700; font-size: 20px; color: #667eea;">₹<%= totalAmount %></span>
             </div>
 
             <!-- Info -->
@@ -159,29 +296,267 @@
 </div>
 
 <script>
+    // Calculate estimated delivery date
+    function calculateEstimatedDelivery() {
+        const today = new Date();
+        // Add 7-10 days
+        const deliveryStart = new Date(today);
+        const deliveryEnd = new Date(today);
+        
+        deliveryStart.setDate(today.getDate() + 7);
+        deliveryEnd.setDate(today.getDate() + 10);
+        
+        const startDate = deliveryStart.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const endDate = deliveryEnd.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        
+        document.getElementById('deliveryDateDisplay').textContent = startDate + ' - ' + endDate;
+        
+        // Store dates for order confirmation
+        window.estimatedDeliveryStart = startDate;
+        window.estimatedDeliveryEnd = endDate;
+    }
+
+    // Update payment method and show/hide relevant details
+    function updatePaymentMethod(method) {
+        // Hide all payment details sections
+        document.getElementById('creditCardDetails').style.display = 'none';
+        document.getElementById('upiDetails').style.display = 'none';
+        document.getElementById('netBankingDetails').style.display = 'none';
+
+        // Show relevant section based on payment method
+        if (method === 'Credit Card') {
+            document.getElementById('creditCardDetails').style.display = 'block';
+            // Make fields required
+            document.getElementById('cardNumber').required = true;
+            document.getElementById('cardholderName').required = true;
+            document.getElementById('expiryDate').required = true;
+            document.getElementById('cvv').required = true;
+        } else if (method === 'Debit Card') {
+            document.getElementById('creditCardDetails').style.display = 'block';
+            // Make fields required
+            document.getElementById('cardNumber').required = true;
+            document.getElementById('cardholderName').required = true;
+            document.getElementById('expiryDate').required = true;
+            document.getElementById('cvv').required = true;
+        } else if (method === 'UPI') {
+            document.getElementById('upiDetails').style.display = 'block';
+            // Make fields required
+            document.getElementById('upiId').required = true;
+            document.getElementById('upiMobile').required = true;
+        } else if (method === 'Net Banking') {
+            document.getElementById('netBankingDetails').style.display = 'block';
+            // Make fields required
+            document.getElementById('bankName').required = true;
+        } else {
+            // Cash on Delivery - no fields required
+            document.getElementById('cardNumber').required = false;
+            document.getElementById('cardholderName').required = false;
+            document.getElementById('expiryDate').required = false;
+            document.getElementById('cvv').required = false;
+            document.getElementById('upiId').required = false;
+            document.getElementById('upiMobile').required = false;
+            document.getElementById('bankName').required = false;
+        }
+    }
+
+    // Format card number with spaces (1234 5678 9012 3456)
+    function formatCardNumber(value) {
+        return value.replace(/\s+/g, '').replace(/(\d{4})/g, '$1 ').trim();
+    }
+
+    // Format expiry date as MM/YY
+    function formatExpiryDate(value) {
+        const cleaned = value.replace(/\D/g, '');
+        if (cleaned.length >= 2) {
+            return cleaned.slice(0, 2) + '/' + cleaned.slice(2, 4);
+        }
+        return cleaned;
+    }
+
+    // Format mobile number (digits only)
+    function formatMobileNumber(value) {
+        return value.replace(/\D/g, '').slice(0, 10);
+    }
+
+    // Demo validation: accept any 16-digit card number
+    function validateCardNumber(cardNumber) {
+        const digits = cardNumber.replace(/\D/g, '');
+        return /^\d{16}$/.test(digits);
+    }
+
+    // Validate UPI format
+    function validateUPI(upiId) {
+        const upiRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z]{4,}$/;
+        return upiRegex.test(upiId);
+    }
+
+    // Validate payment details based on selected method
+    function validatePaymentDetails() {
+        const selectedMethod = document.querySelector('[name="paymentMethod"]:checked').value;
+        
+        if (selectedMethod === 'Credit Card' || selectedMethod === 'Debit Card') {
+            const cardNumber = document.getElementById('cardNumber').value.trim();
+            const cardholderName = document.getElementById('cardholderName').value.trim();
+            const expiryDate = document.getElementById('expiryDate').value.trim();
+            const cvv = document.getElementById('cvv').value.trim();
+            
+            if (!cardNumber) {
+                showNotification('Please enter card number', 'warning');
+                return false;
+            }
+            
+            if (!validateCardNumber(cardNumber)) {
+                showNotification('Please enter a valid 16-digit card number', 'warning');
+                return false;
+            }
+            
+            if (!cardholderName) {
+                showNotification('Please enter cardholder name', 'warning');
+                return false;
+            }
+            
+            if (!expiryDate || !/^\d{2}\/\d{2}$/.test(expiryDate)) {
+                showNotification('Please enter expiry date in MM/YY format', 'warning');
+                return false;
+            }
+            
+            if (!cvv || !/^\d{3,4}$/.test(cvv)) {
+                showNotification('Please enter a valid CVV (3-4 digits)', 'warning');
+                return false;
+            }
+        } else if (selectedMethod === 'UPI') {
+            const upiId = document.getElementById('upiId').value.trim();
+            const upiMobile = document.getElementById('upiMobile').value.trim();
+            
+            if (!upiId) {
+                showNotification('Please enter UPI ID', 'warning');
+                return false;
+            }
+            
+            if (!validateUPI(upiId)) {
+                showNotification('Please enter a valid UPI ID (e.g., user@paytm)', 'warning');
+                return false;
+            }
+            
+            if (!upiMobile || !/^\d{10}$/.test(upiMobile)) {
+                showNotification('Please enter a valid 10-digit mobile number', 'warning');
+                return false;
+            }
+        } else if (selectedMethod === 'Net Banking') {
+            const bankName = document.getElementById('bankName').value;
+            const accountType = document.querySelector('[name="accountType"]:checked');
+            
+            if (!bankName) {
+                showNotification('Please select your bank', 'warning');
+                return false;
+            }
+            
+            if (!accountType) {
+                showNotification('Please select account type', 'warning');
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    // Collect payment details based on selected method
+    function collectPaymentDetails() {
+        const selectedMethod = document.querySelector('[name="paymentMethod"]:checked').value;
+        const paymentDetails = { method: selectedMethod };
+        
+        if (selectedMethod === 'Credit Card' || selectedMethod === 'Debit Card') {
+            paymentDetails.cardNumber = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+            paymentDetails.cardholderName = document.getElementById('cardholderName').value;
+            paymentDetails.expiryDate = document.getElementById('expiryDate').value;
+        } else if (selectedMethod === 'UPI') {
+            paymentDetails.upiId = document.getElementById('upiId').value;
+            paymentDetails.upiMobile = document.getElementById('upiMobile').value;
+        } else if (selectedMethod === 'Net Banking') {
+            paymentDetails.bank = document.getElementById('bankName').value;
+            paymentDetails.accountType = document.querySelector('[name="accountType"]:checked').value;
+        }
+        
+        return paymentDetails;
+    }
+
+    // Initialize delivery date and add input event listeners on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateEstimatedDelivery();
+        
+        // Set initial payment method to Cash on Delivery
+        updatePaymentMethod('Cash on Delivery');
+        
+        // Add input formatting for card number
+        const cardNumberInput = document.getElementById('cardNumber');
+        if (cardNumberInput) {
+            cardNumberInput.addEventListener('input', function(e) {
+                e.target.value = formatCardNumber(e.target.value);
+            });
+        }
+        
+        // Add input formatting for expiry date
+        const expiryDateInput = document.getElementById('expiryDate');
+        if (expiryDateInput) {
+            expiryDateInput.addEventListener('input', function(e) {
+                e.target.value = formatExpiryDate(e.target.value);
+            });
+        }
+        
+        // Add input formatting for UPI mobile
+        const upiMobileInput = document.getElementById('upiMobile');
+        if (upiMobileInput) {
+            upiMobileInput.addEventListener('input', function(e) {
+                e.target.value = formatMobileNumber(e.target.value);
+            });
+        }
+    });
+
     document.getElementById('checkoutForm').addEventListener('submit', function(e) {
         e.preventDefault();
 
-        // Validate form
+        // Validate form basics
         if (!document.getElementById('acceptTerms').checked) {
-            alert('Please accept the terms and conditions');
+            showNotification('Please accept the terms and conditions', 'warning');
+            return;
+        }
+
+        // Validate phone number
+        const phone = document.querySelector('[name="phone"]').value.trim();
+        if (!/^\d{10}$/.test(phone)) {
+            showNotification('Please enter a valid 10-digit phone number', 'warning');
+            return;
+        }
+
+        // Validate zip code
+        const zipCode = document.querySelector('[name="zipCode"]').value.trim();
+        if (!/^\d{6}$/.test(zipCode)) {
+            showNotification('Please enter a valid 6-digit zip code', 'warning');
+            return;
+        }
+
+        // Validate payment details
+        if (!validatePaymentDetails()) {
             return;
         }
 
         const formData = {
             fullName: document.querySelector('[name="fullName"]').value,
             email: document.querySelector('[name="email"]').value,
-            phone: document.querySelector('[name="phone"]').value,
+            phone: phone,
             address: document.querySelector('[name="address"]').value,
             city: document.querySelector('[name="city"]').value,
             state: document.querySelector('[name="state"]').value,
-            zipCode: document.querySelector('[name="zipCode"]').value,
+            zipCode: zipCode,
             country: document.querySelector('[name="country"]').value,
-            paymentMethod: document.querySelector('[name="paymentMethod"]:checked').value
+            paymentMethod: document.querySelector('[name="paymentMethod"]:checked').value,
+            paymentDetails: collectPaymentDetails(),
+            estimatedDeliveryStart: window.estimatedDeliveryStart,
+            estimatedDeliveryEnd: window.estimatedDeliveryEnd
         };
 
         // Show loading
-        const btn = event.target.querySelector('button[type="submit"]');
+        const btn = e.target.querySelector('button[type="submit"]');
         const originalText = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
         btn.disabled = true;
@@ -200,14 +575,14 @@
                 // Redirect to order confirmation
                 window.location.href = data.redirectUrl;
             } else {
-                alert(data.message || 'Error processing order');
+                showNotification(data.message || 'Error processing order', 'error');
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error processing order');
+            showNotification('Error processing order', 'error');
             btn.innerHTML = originalText;
             btn.disabled = false;
         });

@@ -32,6 +32,14 @@ const OrderSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  shippingCharge: {
+    type: Number,
+    default: 0
+  },
+  finalAmount: {
+    type: Number,
+    required: true
+  },
   // Delivery Address
   deliveryAddress: {
     fullName: String,
@@ -49,6 +57,16 @@ const OrderSchema = new mongoose.Schema({
     enum: ['Credit Card', 'Debit Card', 'Net Banking', 'UPI', 'Cash on Delivery'],
     default: 'Cash on Delivery'
   },
+  paymentDetails: {
+    method: String,
+    cardNumber: String,  // Masked for security
+    cardholderName: String,
+    expiryDate: String,
+    upiId: String,
+    upiMobile: String,
+    bank: String,
+    accountType: String
+  },
   paymentStatus: {
     type: String,
     enum: ['Pending', 'Completed', 'Failed'],
@@ -60,6 +78,8 @@ const OrderSchema = new mongoose.Schema({
     enum: ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Cancelled'],
     default: 'Pending'
   },
+  estimatedDeliveryStart: String,
+  estimatedDeliveryEnd: String,
   notes: String,
   createdAt: {
     type: Date,

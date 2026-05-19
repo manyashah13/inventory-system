@@ -20,6 +20,7 @@ exports.getUserProfile = async (req, res) => {
       title: 'My Profile',
       user: user,
       cartCount: cartCount,
+      isLoggedIn: !!req.user,
       wishlistCount: wishlistCount
     });
   } catch (error) {

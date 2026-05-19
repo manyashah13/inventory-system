@@ -6,7 +6,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "create-admin": "node scripts/createSuperAdmin.js"
+    "create-admin": "node scripts/createSuperAdmin.js",
+    "seed:uploads": "node scripts/seedUploadedProducts.js"
   },
   "keywords": [],
   "author": "",
@@ -36,11 +37,13 @@
     "mongodb": "^7.1.0",
     "mongoose": "^8.23.0",
     "multer": "^2.1.1",
+    "nodemailer": "^8.0.7",
     "pdfkit": "^0.15.2",
     "popper.js": "^1.16.1",
     "xss": "^1.0.15"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "playwright-core": "^1.60.0"
   }
 }

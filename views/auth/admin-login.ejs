@@ -26,6 +26,9 @@
               <i class="fas fa-lock"></i>
             </span>
             <input type="password" id="password" name="password" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+            <button type="button" class="input-group-text bg-light border-start-0" onclick="togglePassword()" style="cursor: pointer; border: 1px solid #ced4da;">
+              <i id="passwordToggle" class="fas fa-eye text-muted"></i>
+            </button>
           </div>
         </div>
 
@@ -34,13 +37,13 @@
         </button>
 
         <!-- Quick Actions -->
-        <div class="row mt-4 gap-2">
-          <div class="col-6">
+        <div class="row mt-4">
+          <div class="col-md-6">
             <a href="/user/products" class="btn btn-outline-secondary w-100 py-2">
               <i class="fas fa-shopping-bags me-2"></i> Browse Store
             </a>
           </div>
-          <div class="col-6">
+          <div class="col-md-6">
             <a href="/auth/login" class="btn btn-outline-success w-100 py-2">
               <i class="fas fa-user me-2"></i> User Login
             </a>
@@ -50,3 +53,20 @@
     </div>
   </div>
 </div>
+
+<script>
+function togglePassword() {
+  const passwordInput = document.getElementById('password');
+  const passwordToggle = document.getElementById('passwordToggle');
+  
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    passwordToggle.classList.remove('fa-eye');
+    passwordToggle.classList.add('fa-eye-slash');
+  } else {
+    passwordInput.type = 'password';
+    passwordToggle.classList.remove('fa-eye-slash');
+    passwordToggle.classList.add('fa-eye');
+  }
+}
+</script>

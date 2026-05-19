@@ -1,125 +1,596 @@
-<div class="row">
-    <!-- Product Images -->
-    <div class="col-lg-5">
-        <div style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-            <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= product.name %>" style="width: 100%; height: auto; border-radius: 8px; margin-bottom: 15px;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
-            
-            <!-- Image Thumbnails -->
-            <div style="display: flex; gap: 10px;">
-                <div style="width: 60px; height: 60px; border: 2px solid #667eea; border-radius: 4px; overflow: hidden; cursor: pointer;">
-                    <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
-                </div>
+<%
+    const productType = ((product && product.category && /pant|trouser/i.test(product.category.name)) || ((product && product.name) || '').match(/jean|pant|trouser/i)) ? 'pants' : 'tops';
+    const defaultSizeUi = productType === 'pants'
+        ? {
+            type: 'pants',
+            label: 'Select Waist Size',
+            guideLabel: 'Size Chart',
+            helperText: 'Choose your usual waist size. Greyed sizes are currently unavailable.',
+            currentSize: String((product && product.size) || '32'),
+            sizes: ['30', '32', '34', '36', '38', '40', '42'].map((size) => ({
+                value: size,
+                available: ['30', '32', '34', '36', '38'].includes(size) || size === String((product && product.size) || '32')
+            })),
+            chart: {
+                headers: ['Size', 'To Fit Waist (in)', 'To Fit Waist (cm)', 'Inseam Length (in)', 'Inseam Length (cm)', 'Outseam Length (in)', 'Outseam Length (cm)'],
+                rows: [
+                    ['30', '30', '76.2', '31', '78.7', '41', '104.1'],
+                    ['32', '32', '81.3', '31', '78.7', '41', '104.1'],
+                    ['34', '34', '86.4', '31', '78.7', '41', '104.1'],
+                    ['36', '36', '91.4', '31', '78.7', '41', '104.1'],
+                    ['38', '38', '96.5', '31', '78.7', '41', '104.1'],
+                    ['40', '40', '101.6', '31', '78.7', '41', '104.1'],
+                    ['42', '42', '106.7', '31', '78.7', '41', '104.1']
+                ],
+                measureTitle: 'How to measure pants',
+                measurePoints: [
+                    'Waist: measure around your natural waistline.',
+                    'Inseam length: measure from the crotch seam down to the ankle.',
+                    'Outseam length: measure from the top of the waistband to the hem.'
+                ]
+            }
+        }
+        : {
+            type: 'shirt',
+            label: 'Select Size',
+            guideLabel: 'Size Chart',
+            helperText: 'Pick your preferred fit. Greyed sizes are currently unavailable.',
+            currentSize: String((product && product.size) || 'M').toUpperCase(),
+            sizes: ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'].map((size) => ({
+                value: size,
+                available: ['S', 'M', 'L', 'XL', 'XXL'].includes(size) || size === String((product && product.size) || 'M').toUpperCase()
+            })),
+            chart: {
+                headers: ['Size', 'Chest (in)', 'Chest (cm)', 'Shoulder (in)', 'Shoulder (cm)'],
+                rows: [
+                    ['S', '36', '91.4', '16', '40.6'],
+                    ['M', '38', '96.5', '17', '43.2'],
+                    ['L', '40', '101.6', '18', '45.7'],
+                    ['XL', '42', '106.7', '18.5', '47.0'],
+                    ['XXL', '44', '111.8', '19', '48.3'],
+                    ['XXXL', '46', '116.8', '19.5', '49.5']
+                ],
+                measureTitle: 'How to measure tops',
+                measurePoints: [
+                    'Chest: measure around the fullest part of your chest.',
+                    'Shoulder: measure from one shoulder edge to the other.'
+                ]
+            }
+        };
+    const sizeUi = (typeof sizePresentation !== 'undefined' && sizePresentation) ? sizePresentation : defaultSizeUi;
+%>
+<style>
+    .detail-shell {
+        display: grid;
+        grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.15fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .detail-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        padding: 24px;
+    }
+
+    .detail-image {
+        width: 100%;
+        border-radius: 16px;
+        background: #f8fafc;
+        object-fit: cover;
+    }
+
+    .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #f5f7ff;
+        color: #4c51bf;
+        font-size: 14px;
+        font-weight: 600;
+        margin-right: 8px;
+        margin-bottom: 10px;
+    }
+
+    .price-wrap {
+        border: 1px solid #e6ebf5;
+        border-radius: 16px;
+        padding: 22px;
+        margin: 24px 0;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .availability-box {
+        margin-bottom: 24px;
+        padding: 16px 18px;
+        border-radius: 14px;
+        background: #ecfdf3;
+        color: #166534;
+        border: 1px solid #b7ebc6;
+        font-weight: 600;
+    }
+
+    .availability-box.out {
+        background: #fef2f2;
+        color: #991b1b;
+        border-color: #fecaca;
+    }
+
+    .size-panel {
+        margin-bottom: 24px;
+    }
+
+    .size-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .size-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    .size-helper {
+        color: #6b7280;
+        font-size: 13px;
+        margin: 0 0 14px;
+    }
+
+    .size-chart-trigger {
+        border: none;
+        background: transparent;
+        color: #e11d48;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .size-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .size-chip {
+        min-width: 58px;
+        height: 50px;
+        border-radius: 999px;
+        border: 1px solid #d1d5db;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        background: #fff;
+        color: #1f2937;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        padding: 0 16px;
+    }
+
+    .size-chip.available:hover,
+    .size-chip.active {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.12);
+        color: #4e73df;
+    }
+
+    .size-chip.unavailable {
+        color: #c0c5cf;
+        cursor: not-allowed;
+        background: #f8fafc;
+    }
+
+    .size-chip.unavailable::after {
+        content: '';
+        position: absolute;
+        width: 70%;
+        height: 1px;
+        background: #d1d5db;
+        transform: rotate(-25deg);
+    }
+
+    .qty-cart-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .qty-control {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #d6deeb;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .qty-control button {
+        border: none;
+        background: transparent;
+        padding: 14px 18px;
+        cursor: pointer;
+        font-size: 18px;
+        color: #111827;
+    }
+
+    .qty-control input {
+        width: 62px;
+        text-align: center;
+        border: none;
+        outline: none;
+        font-weight: 700;
+        font-size: 16px;
+        background: transparent;
+    }
+
+    .spec-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+    .spec-table td {
+        padding: 10px 14px;
+        border-radius: 10px;
+    }
+
+    .spec-table td:first-child {
+        color: #6b7280;
+        width: 180px;
+        background: #f8fafc;
+        font-weight: 600;
+    }
+
+    .spec-table td:last-child {
+        color: #111827;
+        background: #fbfdff;
+        font-weight: 500;
+    }
+
+    .size-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 1200;
+    }
+
+    .size-modal.open {
+        display: flex;
+    }
+
+    .size-modal-card {
+        width: min(980px, 100%);
+        max-height: 90vh;
+        overflow: auto;
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.3);
+    }
+
+    .size-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px 24px 14px;
+        border-bottom: 1px solid #edf2f7;
+        gap: 16px;
+    }
+
+    .size-modal-close {
+        border: none;
+        background: #f3f4f6;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .unit-switch {
+        display: inline-flex;
+        background: #f3f4f6;
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .unit-switch button {
+        border: none;
+        background: transparent;
+        padding: 8px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        color: #6b7280;
+    }
+
+    .unit-switch button.active {
+        background: #111827;
+        color: #fff;
+    }
+
+    .size-chart-wrap {
+        padding: 22px 24px 26px;
+    }
+
+    .size-chart-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+
+    .size-chart-table th,
+    .size-chart-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf2f7;
+        text-align: left;
+    }
+
+    .size-chart-table th {
+        color: #475569;
+        font-weight: 700;
+        background: #f8fafc;
+        position: sticky;
+        top: 0;
+    }
+
+    .measure-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .measure-card {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .measure-card ul {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: #475569;
+    }
+
+    .measure-figure {
+        display: grid;
+        place-items: center;
+        min-height: 220px;
+        background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 100%);
+        color: #9f1239;
+        font-weight: 700;
+        text-align: center;
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    @media (max-width: 991px) {
+        .detail-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .measure-box {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="detail-shell">
+    <div class="detail-card">
+        <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= product.name %>" class="detail-image" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <div style="width: 68px; height: 68px; border: 2px solid #667eea; border-radius: 14px; overflow: hidden; background: #fff;">
+                <img src="<%= product.image && product.image.trim() ? product.image : '/img/EUWDzZnWsAAXzqB.jpeg' %>" alt="<%= product.name %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='/img/EUWDzZnWsAAXzqB.jpeg';">
             </div>
         </div>
     </div>
 
-    <!-- Product Details -->
-    <div class="col-lg-7">
-        <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-            <!-- Breadcrumb -->
-            <nav style="margin-bottom: 20px;">
-                <a href="/user/home" style="color: #667eea; text-decoration: none;">Home</a> / 
-                <a href="/user/products?category=<%= product.category._id %>" style="color: #667eea; text-decoration: none;"><%= product.category.name %></a> / 
-                <span style="color: #999;"><%= product.name %></span>
-            </nav>
+    <div class="detail-card">
+        <nav style="margin-bottom: 16px;">
+            <a href="/user/home" style="color: #667eea; text-decoration: none;">Home</a> /
+            <a href="/user/products?category=<%= product.category._id %>" style="color: #667eea; text-decoration: none;"><%= product.category.name %></a> /
+            <span style="color: #94a3b8;"><%= product.name %></span>
+        </nav>
 
-            <!-- Product Title -->
-            <h1 style="font-size: 32px; font-weight: 700; margin: 20px 0; color: #333;"><%= product.name %></h1>
+        <h1 style="font-size: 44px; line-height: 1.08; font-weight: 800; margin: 10px 0 16px; color: #1f2937;"><%= product.name %></h1>
 
-            <!-- Product Meta -->
-            <div style="margin-bottom: 20px;">
-                <span style="background: #f0f0f0; padding: 5px 10px; border-radius: 4px; font-size: 14px; margin-right: 10px;">Category: <%= product.category.name %></span>
-                <span style="background: #f0f0f0; padding: 5px 10px; border-radius: 4px; font-size: 14px;">Color: <%= product.color %></span>
-            </div>
+        <div style="margin-bottom: 14px;">
+            <span class="meta-pill">Category: <%= product.category.name %></span>
+            <span class="meta-pill">Color: <%= product.color %></span>
+            <% if (product.material) { %>
+                <span class="meta-pill">Material: <%= product.material %></span>
+            <% } %>
+        </div>
 
-            <!-- Rating (Placeholder) -->
-            <div style="margin-bottom: 20px;">
-                <div style="color: #ffa500; font-size: 16px;">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="far fa-star"></i>
-                    <span style="color: #999; margin-left: 10px;">(0 Reviews)</span>
-                </div>
-            </div>
+        <div style="margin-bottom: 18px; color: #f59e0b; font-size: 16px;">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="far fa-star"></i>
+            <span style="color: #94a3b8; margin-left: 10px;">(0 Reviews)</span>
+        </div>
 
-            <!-- Pricing -->
-            <div style="border: 2px solid #f0f0f0; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
-                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-                    <span style="font-size: 28px; font-weight: 700; color: #667eea;">₹<%= product.sellingPrice %></span>
-                    <span style="font-size: 20px; color: #999; text-decoration: line-through;">₹<%= product.costPrice %></span>
-                    <% let discount = Math.round(((product.costPrice - product.sellingPrice) / product.costPrice) * 100); %>
-                    <% if (discount > 0) { %>
-                        <span style="background: #ff6b6b; color: white; padding: 5px 10px; border-radius: 4px; font-weight: 600;"><%= discount %>% OFF</span>
-                    <% } %>
-                </div>
-                <p style="color: #27ae60; font-weight: 600; margin: 0;"><i class="fas fa-check-circle"></i> Inclusive of all taxes</p>
-            </div>
-
-            <!-- Availability -->
-            <div style="margin-bottom: 30px; padding: 15px; background: <%= product.status === 'Available' ? '#d4edda' : '#f8d7da' %>; border-radius: 4px; border-left: 4px solid <%= product.status === 'Available' ? '#28a745' : '#dc3545' %>;">
-                <p style="margin: 0; font-weight: 600; color: <%= product.status === 'Available' ? '#155724' : '#721c24' %>;">
-                    <% if (product.status === 'Available') { %>
-                        <i class="fas fa-check-circle"></i> In Stock (<%= product.quantity %> items available)
-                    <% } else { %>
-                        <i class="fas fa-times-circle"></i> Out of Stock
-                    <% } %>
-                </p>
-            </div>
-
-            <!-- Quantity & Add to Cart -->
-            <div style="display: flex; gap: 15px; margin-bottom: 30px;">
-                <div style="display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; overflow: hidden;">
-                    <button onclick="decreaseQty()" style="padding: 12px 15px; border: none; background: none; cursor: pointer; font-size: 16px;"><i class="fas fa-minus"></i></button>
-                    <input type="number" id="quantity" value="1" min="1" max="<%= product.quantity %>" style="width: 60px; text-align: center; border: none; outline: none; font-size: 16px; padding: 8px 0;">
-                    <button onclick="increaseQty()" style="padding: 12px 15px; border: none; background: none; cursor: pointer; font-size: 16px;"><i class="fas fa-plus"></i></button>
-                </div>
-
-                <% if (product.status === 'Available') { %>
-                    <button class="btn btn-primary btn-lg" style="flex: 1; font-weight: 600; font-size: 16px;" onclick="addToCart('<%= product._id %>')">
-                        <i class="fas fa-shopping-cart"></i> Add to Cart
-                    </button>
-                <% } else { %>
-                    <button class="btn btn-secondary btn-lg" style="flex: 1; font-weight: 600; font-size: 16px;" disabled>
-                        Out of Stock
-                    </button>
+        <div class="price-wrap">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 14px; flex-wrap: wrap;">
+                <span style="font-size: 22px; color: #9ca3af; text-decoration: line-through;">₹<%= product.sellingPrice %></span>
+                <span style="font-size: 38px; font-weight: 800; color: #4e73df;">₹<%= product.costPrice %></span>
+                <% let discount = Math.round(((product.sellingPrice - product.costPrice) / product.sellingPrice) * 100); %>
+                <% if (discount > 0) { %>
+                    <span style="background: #fee2e2; color: #b91c1c; padding: 7px 12px; border-radius: 999px; font-weight: 700;"><%= discount %>% OFF</span>
                 <% } %>
             </div>
+            <p style="color: #16a34a; font-weight: 700; margin: 0;"><i class="fas fa-check-circle"></i> Inclusive of all taxes</p>
+        </div>
 
-            <!-- Wishlist -->
-            <div>
-                <button class="btn btn-outline-danger btn-lg" style="width: 100%; font-weight: 600; font-size: 16px;" 
-                    onclick="toggleWishlist('<%= product._id %>')">
-                    <i class="<%= isInWishlist ? 'fas' : 'far' %> fa-heart"></i>
-                    <%= isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' %>
-                </button>
+        <div class="availability-box <%= product.status === 'Available' ? '' : 'out' %>">
+            <% if (product.status === 'Available') { %>
+                <i class="fas fa-check-circle"></i> In stock and ready to ship
+            <% } else { %>
+                <i class="fas fa-times-circle"></i> Currently out of stock
+            <% } %>
+        </div>
+
+        <div class="size-panel">
+            <div class="size-panel-header">
+                <h3 class="size-title"><%= sizeUi.label %></h3>
+                <button type="button" class="size-chart-trigger" onclick="openSizeChart()"><%= sizeUi.guideLabel %></button>
+            </div>
+            <p class="size-helper"><%= sizeUi.helperText %></p>
+            <div class="size-grid" id="sizeGrid">
+                <% sizeUi.sizes.forEach(sizeItem => { %>
+                    <button
+                        type="button"
+                        class="size-chip <%= sizeItem.available ? 'available' : 'unavailable' %> <%= sizeItem.value === sizeUi.currentSize ? 'active' : '' %>"
+                        data-size="<%= sizeItem.value %>"
+                        data-available="<%= sizeItem.available ? 'true' : 'false' %>"
+                        onclick="selectSize('<%= sizeItem.value %>', <%= sizeItem.available ? 'true' : 'false' %>)">
+                        <%= sizeItem.value %>
+                    </button>
+                <% }); %>
+            </div>
+            <div id="sizeSelectionStatus" style="margin-top: 12px; color: #475569; font-size: 14px; font-weight: 600;">
+                Selected size: <span style="color: #111827;"><%= sizeUi.currentSize %></span>
+            </div>
+        </div>
+
+        <div class="qty-cart-row">
+            <div class="qty-control">
+                <button type="button" onclick="decreaseQty()"><i class="fas fa-minus"></i></button>
+                <input type="number" id="quantity" value="1" min="1" max="<%= Math.max(1, Math.min(product.quantity, 10)) %>">
+                <button type="button" onclick="increaseQty()"><i class="fas fa-plus"></i></button>
             </div>
 
-            <!-- Divider -->
-            <hr style="margin: 30px 0;">
+            <% if (product.status === 'Available') { %>
+                <button class="btn btn-primary btn-lg" style="flex: 1; font-weight: 700; font-size: 17px; border-radius: 14px;" onclick="addToCart('<%= product._id %>')">
+                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                </button>
+            <% } else { %>
+                <button class="btn btn-secondary btn-lg" style="flex: 1; font-weight: 700; font-size: 17px; border-radius: 14px;" disabled>
+                    Out of Stock
+                </button>
+            <% } %>
+        </div>
 
-            <!-- Product Details Table -->
+        <div style="margin-bottom: 26px;">
+            <button class="btn btn-outline-danger btn-lg" style="width: 100%; font-weight: 700; font-size: 16px; border-radius: 14px;"
+                onclick="toggleWishlist('<%= product._id %>')">
+                <i class="<%= isInWishlist ? 'fas' : 'far' %> fa-heart"></i>
+                <%= isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' %>
+            </button>
+        </div>
+
+        <hr style="margin: 28px 0;">
+
+        <div>
+            <h4 style="font-weight: 800; margin-bottom: 16px; color: #111827;">Product Details</h4>
+            <table class="spec-table">
+                <tr>
+                    <td>Category</td>
+                    <td><%= product.category.name %></td>
+                </tr>
+                <tr>
+                    <td>Color</td>
+                    <td><%= product.color %></td>
+                </tr>
+                <tr>
+                    <td>Primary Size</td>
+                    <td><%= product.size %></td>
+                </tr>
+                <% if (product.material) { %>
+                    <tr>
+                        <td>Material</td>
+                        <td><%= product.material %></td>
+                    </tr>
+                <% } %>
+                <% if (product.pattern) { %>
+                    <tr>
+                        <td>Pattern</td>
+                        <td><%= product.pattern %></td>
+                    </tr>
+                <% } %>
+                <% if (product.description) { %>
+                    <tr>
+                        <td>Description</td>
+                        <td><%= product.description %></td>
+                    </tr>
+                <% } %>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="sizeChartModal" class="size-modal" onclick="closeSizeChart(event)">
+    <div class="size-modal-card" onclick="event.stopPropagation()">
+        <div class="size-modal-head">
             <div>
-                <h4 style="font-weight: 600; margin-bottom: 15px;">Product Details</h4>
-                <table style="width: 100%;">
-                    <tr>
-                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Category</td>
-                        <td style="padding: 10px 0; color: #333;"><%= product.category.name %></td>
-                    </tr>
-                    <tr style="background: #f8f9fa;">
-                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Color</td>
-                        <td style="padding: 10px 0; color: #333;"><%= product.color %></td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Size</td>
-                        <td style="padding: 10px 0; color: #333;"><%= product.size %></td>
-                    </tr>
-                    <tr style="background: #f8f9fa;">
-                        <td style="padding: 10px 0; font-weight: 500; color: #666;">Stock</td>
-                        <td style="padding: 10px 0; color: #333;"><%= product.quantity %> pieces</td>
-                    </tr>
+                <h3 style="margin: 0; font-size: 30px; font-weight: 800; color: #111827;">Size Chart</h3>
+                <p style="margin: 6px 0 0; color: #64748b;">Customer-friendly reference in inches and centimeters.</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="unit-switch">
+                    <button type="button" id="unitInBtn" class="active" onclick="setChartUnit('in')">in</button>
+                    <button type="button" id="unitCmBtn" onclick="setChartUnit('cm')">cm</button>
+                </div>
+                <button type="button" class="size-modal-close" onclick="closeSizeChart()"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+
+        <div class="size-chart-wrap">
+            <div style="overflow-x: auto;">
+                <table class="size-chart-table" id="sizeChartTable">
+                    <thead>
+                        <tr>
+                            <% sizeUi.chart.headers.forEach((header) => { %>
+                                <th><%= header %></th>
+                            <% }); %>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% sizeUi.chart.rows.forEach((row) => { %>
+                            <tr>
+                                <% row.forEach((cell, index) => { %>
+                                    <td data-col="<%= index %>"><%= cell %></td>
+                                <% }); %>
+                            </tr>
+                        <% }); %>
+                    </tbody>
                 </table>
+            </div>
+
+            <div class="measure-box">
+                <div class="measure-card">
+                    <h4 style="margin: 0; font-size: 22px; font-weight: 800; color: #111827;"><%= sizeUi.chart.measureTitle %></h4>
+                    <ul>
+                        <% sizeUi.chart.measurePoints.forEach((point) => { %>
+                            <li><%= point %></li>
+                        <% }); %>
+                    </ul>
+                </div>
+                <div class="measure-figure">
+                    <% if (sizeUi.type === 'pants') { %>
+                        Waist, inseam and outseam measurements help customers choose the right trouser fit.
+                    <% } else { %>
+                        Chest, shoulder and garment length help customers compare fits in both inches and centimeters.
+                    <% } %>
+                </div>
             </div>
         </div>
     </div>
@@ -128,8 +599,8 @@
 <!-- Related Products -->
 <% if (typeof relatedProducts !== 'undefined' && relatedProducts.length) { %>
     <div style="margin-top: 60px;">
-        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 30px; color: #333;">Related Products</h2>
-        
+        <h2 style="font-size: 28px; font-weight: 800; margin-bottom: 30px; color: #333;">Related Products</h2>
+
         <div class="products-grid">
             <% relatedProducts.forEach(relProduct => { %>
                 <div class="product-card">
@@ -148,8 +619,10 @@
                         <div class="product-name"><%= relProduct.name %></div>
                         <div class="product-color"><%= relProduct.color %></div>
                         <div class="product-price">
-                            <span class="original-price">₹<%= relProduct.costPrice %></span>
-                            <span class="sale-price">₹<%= relProduct.sellingPrice %></span>
+                            <% if (relProduct.sellingPrice > relProduct.costPrice) { %>
+                                <span class="original-price">₹<%= relProduct.sellingPrice %></span>
+                            <% } %>
+                            <span class="sale-price">₹<%= relProduct.costPrice %></span>
                         </div>
                         <button class="add-to-cart-btn" onclick="quickAddToCart('<%= relProduct._id %>', 1)">
                             <i class="fas fa-plus"></i> Add to Cart
@@ -162,24 +635,76 @@
 <% } %>
 
 <script>
+    let selectedSize = '<%= sizeUi.currentSize %>';
+
     function decreaseQty() {
         const input = document.getElementById('quantity');
-        if (input.value > 1) {
-            input.value = parseInt(input.value) - 1;
+        if (Number(input.value) > 1) {
+            input.value = Number(input.value) - 1;
         }
     }
 
     function increaseQty() {
         const input = document.getElementById('quantity');
-        const max = parseInt(input.max);
-        if (parseInt(input.value) < max) {
-            input.value = parseInt(input.value) + 1;
+        const max = Number(input.max);
+        if (Number(input.value) < max) {
+            input.value = Number(input.value) + 1;
         }
     }
 
+    function selectSize(size, available) {
+        if (!available) {
+            showNotification('That size is currently unavailable.', 'error');
+            return;
+        }
+
+        selectedSize = size;
+        document.querySelectorAll('.size-chip.available').forEach((chip) => chip.classList.remove('active'));
+        const activeChip = document.querySelector(`.size-chip[data-size="${size}"]`);
+        if (activeChip) {
+            activeChip.classList.add('active');
+        }
+
+        document.getElementById('sizeSelectionStatus').innerHTML = `Selected size: <span style="color: #111827;">${size}</span>`;
+    }
+
+    function openSizeChart() {
+        document.getElementById('sizeChartModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSizeChart(event) {
+        if (!event || event.target.id === 'sizeChartModal') {
+            document.getElementById('sizeChartModal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function setChartUnit(unit) {
+        const showCm = unit === 'cm';
+        document.getElementById('unitInBtn').classList.toggle('active', unit === 'in');
+        document.getElementById('unitCmBtn').classList.toggle('active', unit === 'cm');
+
+        const table = document.getElementById('sizeChartTable');
+        if (!table) return;
+
+        const hideColumns = showCm ? [1, 3, 5] : [2, 4, 6];
+        const showColumns = showCm ? [2, 4, 6] : [1, 3, 5];
+
+        table.querySelectorAll('th, td').forEach((cell) => {
+            const index = Array.from(cell.parentNode.children).indexOf(cell);
+            if (hideColumns.includes(index)) {
+                cell.style.display = 'none';
+            }
+            if (showColumns.includes(index) || index === 0) {
+                cell.style.display = '';
+            }
+        });
+    }
+
     function addToCart(productId) {
-        const quantity = parseInt(document.getElementById('quantity').value);
-        
+        const quantity = parseInt(document.getElementById('quantity').value, 10);
+
         fetch('/user/cart/add', {
             method: 'POST',
             headers: {
@@ -187,47 +712,46 @@
             },
             body: JSON.stringify({
                 productId: productId,
-                quantity: quantity
+                quantity: quantity,
+                size: selectedSize
             })
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Product added to cart!');
+                showNotification(`Added size ${selectedSize} to cart!`, 'success');
                 location.reload();
             } else {
-                alert(data.message || 'Error adding to cart');
+                showNotification(data.message || 'Error adding to cart', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error adding to cart');
+            showNotification('Error adding to cart', 'error');
         });
     }
 
     function toggleWishlist(productId) {
         const isInWishlist = <%= isInWishlist ? 'true' : 'false' %>;
-        
+
         if (isInWishlist) {
-            // Remove from wishlist
             fetch('/user/wishlist/remove/' + productId, {
                 method: 'DELETE'
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Removed from wishlist');
+                    showNotification('Removed from wishlist', 'success');
                     location.reload();
                 } else {
-                    alert(data.message || 'Error removing from wishlist');
+                    showNotification(data.message || 'Error removing from wishlist', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error updating wishlist');
+                showNotification('Error updating wishlist', 'error');
             });
         } else {
-            // Add to wishlist
             fetch('/user/wishlist/add', {
                 method: 'POST',
                 headers: {
@@ -240,15 +764,15 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Added to wishlist!');
+                    showNotification('Added to wishlist!', 'success');
                     location.reload();
                 } else {
-                    alert(data.message || 'Error adding to wishlist');
+                    showNotification(data.message || 'Error adding to wishlist', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error updating wishlist');
+                showNotification('Error updating wishlist', 'error');
             });
         }
     }
@@ -266,9 +790,9 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Added to wishlist!');
+                showNotification('Added to wishlist!', 'success');
             } else {
-                alert(data.message || 'Error adding to wishlist');
+                showNotification(data.message || 'Error adding to wishlist', 'error');
             }
         })
         .catch(error => {
@@ -290,13 +814,22 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Product added to cart!');
+                showNotification('Product added to cart!', 'success');
             } else {
-                alert(data.message || 'Error adding to cart');
+                showNotification(data.message || 'Error adding to cart', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
         });
     }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeSizeChart();
+        }
+    });
+
+    setChartUnit('in');
 </script>
+

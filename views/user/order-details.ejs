@@ -52,6 +52,25 @@
                 </div>
             </div>
 
+            <!-- Estimated Delivery -->
+            <div style="margin-bottom: 40px; padding: 20px; background: #e8f5e9; border-left: 4px solid #28a745; border-radius: 4px;">
+                <h4 style="font-weight: 700; margin-bottom: 15px; color: #2e7d32;">
+                    <i class="fas fa-calendar-check"></i> Estimated Delivery
+                </h4>
+                <% if (typeof order.estimatedDeliveryStart !== 'undefined' && order.estimatedDeliveryStart !== 'N/A') { %>
+                    <p style="margin: 0 0 10px 0; color: #2e7d32; font-weight: 600;">
+                        Delivery Expected Between: <strong><%= order.estimatedDeliveryStart %> to <%= order.estimatedDeliveryEnd %></strong>
+                    </p>
+                <% } else { %>
+                    <p style="margin: 0 0 10px 0; color: #2e7d32; font-weight: 600;">
+                        Delivery Expected Within: <strong>7-10 Business Days</strong>
+                    </p>
+                <% } %>
+                <p style="margin: 0; color: #666; font-size: 13px;">
+                    <i class="fas fa-info-circle"></i> You'll receive tracking updates via email and SMS
+                </p>
+            </div>
+
             <!-- Items Ordered -->
             <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #333;">Items Ordered</h4>
             <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 20px; margin-bottom: 30px;">
@@ -94,7 +113,46 @@
                     <span style="color: #666;">Payment Method</span>
                     <span style="color: #333; font-weight: 600;"><%= order.paymentMethod %></span>
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+
+                <!-- Payment Method Details -->
+                <% if (order.paymentDetails && order.paymentDetails.method) { %>
+                    <% if (order.paymentDetails.method === 'Credit Card' || order.paymentDetails.method === 'Debit Card') { %>
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 3px;">
+                            <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">Card Details</p>
+                            <p style="margin: 0 0 3px 0; color: #333; font-weight: 500;">
+                                <i class="fas fa-credit-card"></i> Card: **** **** **** <%= order.paymentDetails.cardNumber || 'N/A' %>
+                            </p>
+                            <p style="margin: 0; color: #666; font-size: 13px;">
+                                <%= order.paymentDetails.cardholderName %>
+                            </p>
+                        </div>
+                    <% } else if (order.paymentDetails.method === 'UPI') { %>
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 3px;">
+                            <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">UPI Details</p>
+                            <p style="margin: 0; color: #333; font-weight: 500;">
+                                <i class="fas fa-mobile-alt"></i> <%= order.paymentDetails.upiId %>
+                            </p>
+                        </div>
+                    <% } else if (order.paymentDetails.method === 'Net Banking') { %>
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 3px;">
+                            <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">Bank Details</p>
+                            <p style="margin: 0 0 3px 0; color: #333; font-weight: 500;">
+                                <i class="fas fa-bank"></i> <%= order.paymentDetails.bank || 'N/A' %>
+                            </p>
+                            <p style="margin: 0; color: #666; font-size: 13px;">
+                                Account Type: <%= order.paymentDetails.accountType %>
+                            </p>
+                        </div>
+                    <% } else if (order.paymentDetails.method === 'Cash on Delivery') { %>
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 3px;">
+                            <p style="margin: 0; color: #f39c12; font-weight: 600;">
+                                <i class="fas fa-info-circle"></i> Payment will be collected at delivery
+                            </p>
+                        </div>
+                    <% } %>
+                <% } %>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; padding: 10px 0; border-bottom: 1px solid #ddd;">
                     <span style="color: #666;">Payment Status</span>
                     <% 
                         let paymentStatusColor = '#f39c12';
@@ -102,10 +160,6 @@
                         else if (order.paymentStatus === 'Failed') paymentStatusColor = '#dc3545';
                     %>
                     <span style="color: <%= paymentStatusColor %>; font-weight: 600;"><%= order.paymentStatus %></span>
-                </div>
-                <div style="display: flex; justify-content: space-between; padding-top: 10px;">
-                    <span style="color: #333; font-weight: 700; font-size: 16px;">Total Amount</span>
-                    <span style="color: #667eea; font-weight: 700; font-size: 18px;">₹<%= order.totalPrice %></span>
                 </div>
             </div>
         </div>
@@ -131,13 +185,17 @@
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                     <span style="color: #666;">Shipping</span>
-                    <span style="color: #28a745; font-weight: 600;">FREE</span>
+                    <% if (order.shippingCharge === 0) { %>
+                        <span style="color: #28a745; font-weight: 600;">FREE</span>
+                    <% } else { %>
+                        <span style="color: #e74a3b; font-weight: 600;">₹<%= order.shippingCharge || 0 %></span>
+                    <% } %>
                 </div>
             </div>
 
             <div style="display: flex; justify-content: space-between; padding: 15px 0; border-top: 2px solid #f0f0f0;">
                 <span style="font-weight: 700; font-size: 16px; color: #333;">Total</span>
-                <span style="font-weight: 700; font-size: 18px; color: #667eea;">₹<%= order.totalPrice %></span>
+                <span style="font-weight: 700; font-size: 18px; color: #667eea;">₹<%= order.finalAmount || order.totalPrice %></span>
             </div>
         </div>
 
@@ -158,23 +216,23 @@
 
 <script>
     function cancelOrder(orderId) {
-        if (confirm('Are you sure you want to cancel this order?')) {
+        showConfirmation('Are you sure you want to cancel this order?', function() {
             fetch('/user/order/' + orderId + '/cancel', {
                 method: 'POST'
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert('Order cancelled successfully');
+                    showNotification('Order cancelled successfully', 'success');
                     location.reload();
                 } else {
-                    alert(data.message || 'Error cancelling order');
+                    showNotification(data.message || 'Error cancelling order', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Error cancelling order');
+                showNotification('Error cancelling order', 'error');
             });
-        }
+        });
     }
 </script>

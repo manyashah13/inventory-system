@@ -2,31 +2,60 @@ const Wishlist = require('../models/Wishlist');
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 
+function getValidWishlistItems(items = []) {
+  return items.filter(item => item && item.product);
+}
+
 // @desc    Get wishlist
 // @route   GET /user/wishlist
-// @access  Private
+// @access  Public (for guests too, but they only see their session wishlist)
 exports.getWishlist = async (req, res) => {
   try {
-    let wishlist = await Wishlist.findOne({ user: req.user._id })
+    let query = {};
+    if (req.user) {
+      query.user = req.user._id;
+    } else {
+      query.sessionId = req.sessionID;
+    }
+
+    let wishlist = await Wishlist.findOne(query)
       .populate('items.product');
 
     if (!wishlist) {
       wishlist = {
         items: []
       };
+    } else {
+      const validItems = getValidWishlistItems(wishlist.items);
+
+      if (validItems.length < wishlist.items.length) {
+        wishlist.items = validItems;
+        await wishlist.save();
+      }
     }
 
-    // Get cart count
-    const cart = await Cart.findOne({ user: req.user._id });
-    const cartCount = cart ? cart.totalItems : 0;
+    // Get cart count (works for both guest and logged-in users)
+    let cartQuery = {};
+    if (req.user) {
+      cartQuery.user = req.user._id;
+    } else {
+      cartQuery.sessionId = req.sessionID;
+    }
+    const cart = await Cart.findOne(cartQuery);
+    const cartCount = cart ? cart.items.length : 0;
+    const validWishlistItems = getValidWishlistItems(wishlist.items);
 
     res.render('user/wishlist', {
       layout: 'layouts/userLayout',
       title: 'My Wishlist',
-      wishlist: wishlist,
+      wishlist: {
+        ...wishlist,
+        items: validWishlistItems
+      },
       cartCount: cartCount,
-      wishlistCount: wishlist.items.length,
-      user: req.user
+      isLoggedIn: !!req.user,
+      wishlistCount: validWishlistItems.length,
+      user: req.user || null
     });
   } catch (error) {
     console.error('Error getting wishlist:', error);
@@ -37,7 +66,7 @@ exports.getWishlist = async (req, res) => {
 
 // @desc    Add to wishlist
 // @route   POST /user/wishlist/add
-// @access  Private
+// @access  Public
 exports.addToWishlist = async (req, res) => {
   try {
     const { productId } = req.body;
@@ -53,11 +82,18 @@ exports.addToWishlist = async (req, res) => {
     }
 
     // Find or create wishlist
-    let wishlist = await Wishlist.findOne({ user: req.user._id });
+    let query = {};
+    if (req.user) {
+      query.user = req.user._id;
+    } else {
+      query.sessionId = req.sessionID;
+    }
+
+    let wishlist = await Wishlist.findOne(query);
 
     if (!wishlist) {
       wishlist = new Wishlist({
-        user: req.user._id,
+        ...query,
         items: []
       });
     }
@@ -95,12 +131,19 @@ exports.addToWishlist = async (req, res) => {
 
 // @desc    Remove from wishlist
 // @route   DELETE /user/wishlist/remove/:productId
-// @access  Private
+// @access  Public
 exports.removeFromWishlist = async (req, res) => {
   try {
     const { productId } = req.params;
 
-    const wishlist = await Wishlist.findOne({ user: req.user._id });
+    let query = {};
+    if (req.user) {
+      query.user = req.user._id;
+    } else {
+      query.sessionId = req.sessionID;
+    }
+
+    const wishlist = await Wishlist.findOne(query);
 
     if (!wishlist) {
       return res.status(404).json({
@@ -128,11 +171,18 @@ exports.removeFromWishlist = async (req, res) => {
 
 // @desc    Get wishlist count
 // @route   GET /user/wishlist/count
-// @access  Private
+// @access  Public
 exports.getWishlistCount = async (req, res) => {
   try {
-    const wishlist = await Wishlist.findOne({ user: req.user._id });
-    const count = wishlist ? wishlist.items.length : 0;
+    let query = {};
+    if (req.user) {
+      query.user = req.user._id;
+    } else {
+      query.sessionId = req.sessionID;
+    }
+
+    const wishlist = await Wishlist.findOne(query);
+    const count = wishlist ? getValidWishlistItems(wishlist.items).length : 0;
 
     res.json({
       success: true,
@@ -149,10 +199,17 @@ exports.getWishlistCount = async (req, res) => {
 
 // @desc    Clear wishlist
 // @route   DELETE /user/wishlist/clear
-// @access  Private
+// @access  Public
 exports.clearWishlist = async (req, res) => {
   try {
-    await Wishlist.findOneAndDelete({ user: req.user._id });
+    let query = {};
+    if (req.user) {
+      query.user = req.user._id;
+    } else {
+      query.sessionId = req.sessionID;
+    }
+
+    await Wishlist.findOneAndDelete(query);
 
     res.json({
       success: true,

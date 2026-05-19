@@ -32,6 +32,7 @@ exports.getOrderConfirmation = async (req, res) => {
       title: 'Order Confirmation',
       order: order,
       cartCount: cartCount,
+      isLoggedIn: !!req.user,
       user: req.user
     });
   } catch (error) {
@@ -74,6 +75,7 @@ exports.getUserOrders = async (req, res) => {
       title: 'My Orders',
       orders: orders,
       cartCount: cartCount,
+      isLoggedIn: !!req.user,
       totalPages: totalPages,
       currentPage: Number(page),
       selectedStatus: status || '',
@@ -118,6 +120,7 @@ exports.getOrderDetails = async (req, res) => {
       title: `Order ${order.orderNo}`,
       order: order,
       cartCount: cartCount,
+      isLoggedIn: !!req.user,
       user: req.user
     });
   } catch (error) {

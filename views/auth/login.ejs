@@ -6,7 +6,17 @@
         <p class="text-muted">Welcome back! Please login to your account.</p>
       </div>
       
+      <% if (messages.error && messages.error.length) { %>
+        <div class="alert alert-danger"><%= messages.error[0] %></div>
+      <% } %>
+      <% if (messages.error_msg && messages.error_msg.length) { %>
+        <div class="alert alert-danger"><%= messages.error_msg[0] %></div>
+      <% } %>
+      <% if (messages.success_msg && messages.success_msg.length) { %>
+        <div class="alert alert-success"><%= messages.success_msg[0] %></div>
+      <% } %>
       <form action="/auth/login" method="POST">
+        <input type="hidden" name="redirect" value="<%= redirect || '/user/home' %>">
         <div class="mb-3">
           <label for="email" class="form-label fw-semibold">Email Address</label>
           <div class="input-group">
@@ -20,12 +30,16 @@
         <div class="mb-4">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <label for="password" class="form-label fw-semibold mb-0">Password</label>
+            <a href="/auth/forgot-password" class="small text-decoration-none fw-semibold">Forgot?</a>
           </div>
           <div class="input-group">
             <span class="input-group-text bg-light border-end-0 text-muted">
               <i class="fas fa-lock"></i>
             </span>
             <input type="password" id="password" name="password" class="form-control border-start-0 bg-light" placeholder="••••••••" required>
+            <button class="btn btn-light border-start-0" type="button" id="togglePassword" style="cursor: pointer;">
+              <i class="fas fa-eye"></i>
+            </button>
           </div>
         </div>
         
@@ -33,20 +47,33 @@
           <i class="fas fa-sign-in-alt me-2"></i> Sign In
         </button>
 
-        <!-- Quick Actions -->
-        <div class="row mt-4 gap-2">
-          <div class="col-6">
-            <a href="/user/products" class="btn btn-outline-secondary w-100 py-2">
-              <i class="fas fa-shopping-bags me-2"></i> Browse
-            </a>
-          </div>
-          <div class="col-6">
-            <a href="/auth/register" class="btn btn-outline-success w-100 py-2">
-              <i class="fas fa-user-plus me-2"></i> Register
-            </a>
-          </div>
+        <!-- Quick Actions: Browse and Register side by side -->
+        <div class="d-flex justify-content-between mt-4 gap-2">
+          <a href="/user/products" class="btn btn-outline-secondary flex-fill me-2 py-2">
+            <i class="fas fa-shopping-bags me-2"></i> Browse
+          </a>
+          <a href="/auth/register" class="btn btn-outline-success flex-fill ms-2 py-2">
+            <i class="fas fa-user-plus me-2"></i> Register
+          </a>
         </div>
       </form>
+
+      <script>
+        // Password toggle functionality
+        document.getElementById('togglePassword').addEventListener('click', function() {
+          const passwordInput = document.getElementById('password');
+          const icon = this.querySelector('i');
+          if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+          } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+          }
+        });
+      </script>
     </div>
   </div>
 </div>

@@ -52,7 +52,14 @@ exports.isLoggedIn = async (req, res, next) => {
       const decoded = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
       const user = await User.findById(decoded.id);
       if (user) {
-        return res.redirect('/dashboard');
+        // Role-based redirect
+        if (user.role === 'superadmin' || user.role === 'admin') {
+          return res.redirect('/dashboard');
+        } else if (user.role === 'customer') {
+          return res.redirect('/user/home');
+        } else {
+          return res.redirect('/');
+        }
       }
     } catch (err) {
       // Token invalid, clear it and let user see login page
@@ -70,6 +77,44 @@ exports.isSuperAdmin = (req, res, next) => {
   
   req.flash('error_msg', 'Access denied. Super Admin privileges required');
   res.redirect('/dashboard');
+};
+
+// Optional authentication - checks if user is logged in but doesn't require it
+exports.optionalAuth = async (req, res, next) => {
+  let token;
+
+  // Check for token in cookies
+  if (req.cookies.token) {
+    token = req.cookies.token;
+  }
+
+  // If no token found, continue without user info
+  if (!token) {
+    return next();
+  }
+
+  try {
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Get user from token
+    req.user = await User.findById(decoded.id);
+    
+    if (!req.user) {
+      res.clearCookie('token');
+      return next();
+    }
+
+    // Load style settings globally for authenticated routes
+    const settings = await StyleSettings.getSettings();
+    res.locals.settings = settings;
+    res.locals.user = req.user;
+    
+    next();
+  } catch (err) {
+    res.clearCookie('token');
+    return next();
+  }
 };
 
 // Check if user has permission for specific feature

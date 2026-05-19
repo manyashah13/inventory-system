@@ -1,21 +1,45 @@
 const express = require('express');
 const router = express.Router();
-const { loginUser, logoutUser, registerCustomer } = require('../controllers/authController');
+const {
+  loginUser,
+  logoutUser,
+  registerCustomer,
+  forgotPassword,
+  showResetPassword,
+  resetPassword
+} = require('../controllers/authController');
 const { isLoggedIn } = require('../middleware/auth');
 
 // @route   GET /auth/login
 // @desc    Show login form
 // @access  Public
 router.get('/login', (req, res) => {
+  const redirectTo = req.query.redirect || '/user/home';
   res.render('auth/login', {
-    title: 'Login'
+    title: 'Login',
+    redirect: redirectTo
   });
 });
 
+router.get('/register', (req, res) => {
+  const redirectTo = req.query.redirect || '/user/home';
+  res.render('auth/register', {
+    title: 'Create Account',
+    redirect: redirectTo
+  });
+});
+
+router.get('/forgot-password', (req, res) => {
+  res.render('auth/forgot-password', {
+    title: 'Forgot Password'
+  });
+});
+
+router.get('/reset-password/:token', showResetPassword);
 // @route   GET /auth/admin/login
 // @desc    Show admin login form
 // @access  Public
-router.get('/admin/login', (req, res) => {
+router.get('/admin/login', isLoggedIn, (req, res) => {
   res.render('auth/admin-login', {
     title: 'Admin Login'
   });
@@ -26,19 +50,20 @@ router.get('/admin/login', (req, res) => {
 // @access  Public
 router.post('/login', loginUser);
 
-// @route   GET /auth/register
-// @desc    Show customer registration form
+// @route   POST /auth/forgot-password
+// @desc    Send reset password link
 // @access  Public
-router.get('/register', (req, res) => {
-  res.render('auth/register', {
-    title: 'Create Account'
-  });
-});
+router.post('/forgot-password', forgotPassword);
+
+// @route   POST /auth/reset-password/:token
+// @desc    Update password using reset token
+// @access  Public
+router.post('/reset-password/:token', resetPassword);
 
 // @route   GET /auth/signin
 // @desc    Show customer sign-in form (new user)
 // @access  Public
-router.get('/signin', (req, res) => {
+router.get('/signin', isLoggedIn, (req, res) => {
   res.render('auth/signin', {
     title: 'Sign In'
   });

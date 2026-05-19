@@ -209,18 +209,18 @@
          .map(checkbox => checkbox.value);
 
        if (selectedIds.length > 0) {
-         if (confirm('Are you sure you want to delete selected transactions?')) {
+         showConfirmation('Are you sure you want to delete selected transactions?', async function() {
            await deleteTransactions(selectedIds);
-         }
+         });
        }
      });
 
      document.querySelectorAll('.delete-individual').forEach(button => {
-       button.addEventListener('click', async function() {
+       button.addEventListener('click', function() {
          const transactionId = this.dataset.id;
-         if (confirm('Are you sure you want to delete this transaction?')) {
+         showConfirmation('Are you sure you want to delete this transaction?', async function() {
            await deleteTransactions([transactionId]);
-         }
+         });
        });
      });
 
@@ -237,11 +237,11 @@
          if (response.ok) {
            window.location.reload(); // Reload page to reflect changes
          } else {
-           alert('Failed to delete transactions.');
+           showNotification('Failed to delete transactions.', 'error');
          }
        } catch (error) {
          console.error('Error:', error);
-         alert('An error occurred while deleting transactions.');
+         showNotification('An error occurred while deleting transactions.', 'error');
        }
      }
    });

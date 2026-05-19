@@ -8,7 +8,7 @@
             <h1 style="font-size: 38px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;">
                 <i class="fas fa-tshirt" style="margin-right: 12px;"></i>Padmavati Selection
             </h1>
-            <p style="font-size: 18px; margin-bottom: 20px; font-weight: 400; letter-spacing: 0.5px;">Premium Gents Wear Collection</p>
+            <p style="font-size: 18px; margin-bottom: 20px; font-weight: 400; letter-spacing: 0.5px;">Premium Gents Wear Collection at Padmavati Selection</p>
             <p style="font-size: 14px; margin-bottom: 30px; opacity: 0.9; max-width: 540px; margin-left: auto; margin-right: auto;">
                 Discover our exclusive collection of premium quality linen shirts, fashionable t-shirts, and formal wear for the modern gentleman.
             </p>
@@ -30,7 +30,7 @@
         <div class="row" id="productsContainer" style="margin: 0;">
             <% if (typeof products !== 'undefined' && products.length) { %>
                 <% products.forEach(product => { %>
-                    <div class="col-lg-3 col-md-4 col-sm-6 col-12" style="margin-bottom: 30px; padding: 0 10px;">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-12" style="margin-bottom: 16px; padding: 0 10px;">
                         <!-- Product Card -->
                         <div class="product-card" style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; position: relative; height: 100%; display: flex; flex-direction: column;" onmouseover="this.style.boxShadow='0 12px 30px rgba(0,0,0,0.15)'; this.style.transform='translateY(-8px)'" onmouseout="this.style.boxShadow='0 4px 15px rgba(0,0,0,0.08)'; this.style.transform='translateY(0)'">
                             
@@ -42,7 +42,7 @@
                             </div>
 
                             <!-- Discount Badge (Top Left) -->
-                            <% let discount = Math.round(((product.costPrice - product.sellingPrice) / product.costPrice) * 100); %>
+                            <% let discount = Math.round(((product.sellingPrice - product.costPrice) / product.sellingPrice) * 100); %>
                             <% if (discount > 0) { %>
                                 <div style="position: absolute; top: 15px; left: 15px; z-index: 10; background: #ff6b35; color: white; padding: 8px 12px; border-radius: 6px; font-weight: 700; font-size: 14px;">
                                     <i class="fas fa-tag" style="margin-right: 5px;"></i><%= discount %>% OFF
@@ -93,8 +93,8 @@
                                 <!-- Pricing -->
                                 <div style="margin: 15px 0; margin-top: auto; padding-top: 15px; border-top: 1px solid #eee;">
                                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                                        <span style="font-size: 14px; color: #999; text-decoration: line-through; font-weight: 500;">₹<%= Math.round(product.costPrice) %></span>
-                                        <span style="font-size: 24px; font-weight: 800; color: #ff6b35;">₹<%= Math.round(product.sellingPrice) %></span>
+                                        <span style="font-size: 12px; line-height: 1; color: #666; text-decoration: line-through; font-weight: 400;">₹<%= Math.round(product.sellingPrice) %></span>
+                                        <span style="font-size: 34px; line-height: 1; font-weight: 800; color: #ff6b35;">₹<%= Math.round(product.costPrice) %></span>
                                     </div>
                                 </div>
 
@@ -134,7 +134,7 @@
         </div>
 
         <!-- View All Products Button -->
-        <div style="text-align: center; margin-top: 50px;">
+        <div style="display: flex; justify-content: center; align-items: center; margin: 20px 0 8px; text-align: center;">
             <a href="/user/products" class="btn" style="background: #1a237e; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: 700; border-radius: 25px; text-decoration: none; display: inline-block; transition: 0.3s;">
                 View All Products <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
             </a>
@@ -142,15 +142,16 @@
     </div>
 
     <!-- PROMOTIONAL BANNER -->
-    <div style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%); padding: 40px 20px; margin: 50px 0; border-radius: 12px; text-align: center;">
+    <div style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%); padding: 24px 20px; margin: 6px 0 12px; border-radius: 12px; text-align: center;">
         <h3 style="color: #1a237e; font-size: 24px; font-weight: 700; margin-bottom: 15px;">
             <i class="fas fa-star" style="color: #ff6b35; margin-right: 10px;"></i>New Collection Alert
         </h3>
         <p style="color: #666; margin-bottom: 20px;">Subscribe to get exclusive offers and early access to new products</p>
-        <form style="max-width: 400px; margin: 0 auto; display: flex;">
-            <input type="email" placeholder="Enter your email" style="flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 6px 0 0 6px; font-size: 14px;" required>
-            <button type="submit" style="padding: 12px 25px; background: #ff6b35; color: white; border: none; border-radius: 0 6px 6px 0; font-weight: 700; cursor: pointer;">Subscribe</button>
+        <form id="newsletterForm" style="max-width: 400px; margin: 0 auto; display: flex;">
+            <input id="newsletterEmail" type="email" placeholder="Enter your email" style="flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 6px 0 0 6px; font-size: 14px;" required>
+            <button id="subscribeBtn" type="submit" style="padding: 12px 25px; background: #ff6b35; color: white; border: none; border-radius: 0 6px 6px 0; font-weight: 700; cursor: pointer;">Subscribe</button>
         </form>
+        <p id="subscribeMessage" style="margin-top: 10px; color: #1e88e5; font-weight: 600; display: none;"></p>
     </div>
 </div>
 
@@ -214,7 +215,7 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('✓ Product added to cart!');
+                showNotification('Product added to cart!', 'success');
                 updateCartCount();
             } else {
                 alert(data.message || 'Error adding to cart');
@@ -222,7 +223,7 @@
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error adding to cart');
+            showNotification('Error adding to cart', 'error');
         });
     }
 
@@ -246,6 +247,30 @@
             })
             .catch(error => console.error('Error updating cart:', error));
     }
+
+    const newsletterForm = document.getElementById('newsletterForm');
+    const subscribeMessage = document.getElementById('subscribeMessage');
+
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('newsletterEmail');
+            const email = emailInput.value.trim();
+
+            if (!email) {
+                subscribeMessage.style.color = '#dc3545';
+                subscribeMessage.textContent = 'Please enter a valid email address.';
+                subscribeMessage.style.display = 'block';
+                return;
+            }
+
+            // Do not actually submit anywhere (or implement your email API call here)
+            subscribeMessage.style.color = '#28a745';
+            subscribeMessage.textContent = 'Thank you! We will update you soon about offers.';
+            subscribeMessage.style.display = 'block';
+            emailInput.value = '';
+        });
+    }
 </script>
 
 <style>
@@ -257,3 +282,10 @@
         transform: scale(1.05);
     }
 </style>
+
+
+
+
+
+
+

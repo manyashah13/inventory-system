@@ -34,14 +34,14 @@
         .navbar {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            padding: 15px 0;
+            padding: 15px 0 6px;
             position: sticky;
             top: 0;
             z-index: 1030;
         }
 
         .navbar-brand {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             color: white !important;
             display: flex;
@@ -116,13 +116,14 @@
             background: #ff6b6b;
             color: white;
             border-radius: 50%;
-            width: 20px;
+            min-width: 20px;
             height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 12px;
             font-weight: bold;
+            padding: 0 6px;
         }
 
         .user-menu {
@@ -138,7 +139,30 @@
         }
 
         .dropdown-menu {
-            min-width: 150px;
+            min-width: 220px !important;
+            right: 0 !important;
+            left: auto !important;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .dropdown-item {
+            color: #333 !important;
+            padding: 10px 15px !important;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background: #667eea !important;
+            color: white !important;
+        }
+
+        .dropdown-item i {
+            margin-right: 8px;
+            width: 18px;
+            text-align: center;
         }
 
         /* SIDEBAR */
@@ -358,8 +382,8 @@
         footer {
             background: #333;
             color: white;
-            padding: 40px 0 20px;
-            margin-top: 60px;
+            padding: 24px 0 20px;
+            margin-top: 0;
         }
 
         footer h5 {
@@ -443,6 +467,152 @@
                 transform: translateY(0);
             }
         }
+
+        #notification-container {
+            position: fixed;
+            top: 92px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+        }
+
+        @media (max-width: 768px) {
+            #notification-container {
+                top: 84px;
+                right: 12px;
+                left: 12px;
+                max-width: none;
+            }
+        }
+
+        .notification {
+            padding: 16px 20px;
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.25s ease;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification-success {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #22c55e;
+        }
+
+        .notification-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .notification-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .notification-info {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            padding: 20px;
+        }
+
+        .confirm-backdrop.show {
+            opacity: 1;
+        }
+
+        .confirm-modal {
+            width: min(420px, 100%);
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+            animation: confirmPop 0.2s ease;
+        }
+
+        @keyframes confirmPop {
+            from {
+                transform: translateY(10px) scale(0.98);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .confirm-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #4e73df 0%, #667eea 100%);
+            color: white;
+            font-weight: 700;
+        }
+
+        .confirm-body {
+            padding: 22px 20px 12px;
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .confirm-footer {
+            display: flex;
+            gap: 12px;
+            padding: 18px 20px 22px;
+        }
+
+        .btn-cancel,
+        .btn-confirm {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #4e73df 0%, #667eea 100%);
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -461,14 +631,9 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <!-- Search Box -->
-                <form class="search-box ms-auto me-4" action="/user/products" method="GET">
-                    <input type="text" name="search" placeholder="Search products..." value="<%= typeof filters !== 'undefined' && filters.search ? filters.search : '' %>">
-                    <button type="submit"><i class="fas fa-search"></i></button>
-                </form>
 
                 <!-- Right Navigation -->
-                <div class="navbar-icons">
+                <div class="navbar-icons ms-auto">
                     <a href="/user/products" class="nav-link">
                         <i class="fas fa-th"></i> Browse
                     </a>
@@ -481,35 +646,33 @@
 
                     <!-- Wishlist -->
                     <div class="icon-badge">
-                        <a href="/user/wishlist" title="Wishlist">
+                        <a href="/user/wishlist" title="Wishlist" id="wishlistLink">
                             <i class="far fa-heart"></i>
                             <% if (typeof wishlistCount !== 'undefined' && wishlistCount > 0) { %>
-                                <span class="badge"><%= wishlistCount %></span>
+                                <span class="badge" id="wishlistBadge"><%= wishlistCount %></span>
                             <% } %>
                         </a>
                     </div>
 
                     <!-- Cart -->
                     <div class="icon-badge">
-                        <a href="/user/cart" title="Shopping Cart">
+                        <a href="/user/cart" title="Shopping Cart" id="cartLink">
                             <i class="fas fa-shopping-cart"></i>
                             <% if (typeof cartCount !== 'undefined' && cartCount > 0) { %>
-                                <span class="badge"><%= cartCount %></span>
+                                <span class="badge" id="cartBadge"><%= cartCount %></span>
                             <% } %>
                         </a>
                     </div>
 
                     <!-- User Menu -->
                     <div class="user-menu dropdown">
-                        <a class="dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <a class="dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-user-circle"></i>
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="userDropdown">
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                             <% if (typeof isLoggedIn !== 'undefined' && isLoggedIn) { %>
                                 <li><a class="dropdown-item" href="/user/profile"><i class="fas fa-user"></i> Profile</a></li>
                                 <li><a class="dropdown-item" href="/user/orders"><i class="fas fa-list"></i> Orders</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-cog"></i> Admin Panel</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
                             <% } else { %>
@@ -527,7 +690,7 @@
     </nav>
 
     <!-- Flash Messages -->
-    <div class="container-fluid" style="padding-top: 20px;">
+    <div class="container-fluid" style="padding-top: 0; margin-top: 0;">
         <% if (typeof messages !== 'undefined' && messages.error_msg && messages.error_msg.length) { %>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <i class="fas fa-exclamation-circle"></i> <%= messages.error_msg %>
@@ -544,7 +707,7 @@
     </div>
 
     <!-- Main Body -->
-    <div class="container-fluid">
+    <div class="container-fluid" style="padding: 0 12px; margin: 0; max-width: 100%;">
         <%- body %>
     </div>
 
@@ -570,10 +733,10 @@
                 <div class="col-md-3">
                     <h5>Customer Service</h5>
                     <ul>
-                        <li><a href="#">Contact Us</a></li>
-                        <li><a href="#">Shipping Info</a></li>
-                        <li><a href="#">Returns</a></li>
-                        <li><a href="#">FAQs</a></li>
+                        <li><a href="/user/contact-us">Contact Us</a></li>
+                        <li><a href="/user/shipping-info">Shipping Info</a></li>
+                        <li><a href="/user/returns-exchanges">Returns & Exchanges</a></li>
+                        <li><a href="/user/size-guide">Size Guide</a></li>
                     </ul>
                 </div>
 
@@ -598,11 +761,61 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     
     <!-- Custom JavaScript -->
+    <script src="/js/main.js"></script>
     <script src="/js/cart.js"></script>
+    <script>
+        function renderHeaderBadge(linkId, badgeId, count) {
+            const link = document.getElementById(linkId);
+            if (!link) return;
+
+            let badge = document.getElementById(badgeId);
+
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'badge';
+                    badge.id = badgeId;
+                    link.appendChild(badge);
+                }
+                badge.textContent = count;
+            } else if (badge) {
+                badge.remove();
+            }
+        }
+
+        async function syncHeaderCounts() {
+            try {
+                const [cartResponse, wishlistResponse] = await Promise.all([
+                    fetch('/user/cart/count'),
+                    fetch('/user/wishlist/count')
+                ]);
+
+                const cartData = await cartResponse.json();
+                const wishlistData = await wishlistResponse.json();
+
+                renderHeaderBadge('cartLink', 'cartBadge', Number(cartData.count || 0));
+                renderHeaderBadge('wishlistLink', 'wishlistBadge', Number(wishlistData.count || 0));
+            } catch (error) {
+                console.error('Failed to sync header counts:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', syncHeaderCounts);
+    </script>
 
 </body>
 </html>
-    </div>
 
-</body>
-</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

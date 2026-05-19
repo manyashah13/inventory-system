@@ -1,0 +1,630 @@
+# PROJECT_SUMMARY_AND_VIVA.txt
+
+## 1. Project Overview
+
+### Project Title
+**Stock Master - Inventory & Business Management System**
+
+### Problem Project Solves
+- Manual inventory tracking errors and inefficiencies
+- Lack of real-time stock visibility across business operations
+- Complex product management without proper categorization
+- No centralized system for stock movements (in/out tracking)
+- Missing financial insights and business analytics
+- Inefficient order processing and customer management
+
+### Objective of Project
+- Provide comprehensive web-based inventory management solution
+- Enable real-time stock tracking and business analytics
+- Streamline product cataloging with advanced filtering
+- Automate stock movement tracking and reporting
+- Create professional invoicing and documentation system
+- Implement role-based access control for team management
+
+### Main Modules/Features Implemented
+1. **Admin Panel**
+   - Dashboard with real-time statistics
+   - Product Management (CRUD operations)
+   - Category Management
+   - Stock In/Stock Out operations
+   - Transaction History
+   - User Management with permissions
+   - Business Reports & Analytics
+
+2. **User/Customer Panel**
+   - Product browsing and search
+   - Shopping cart functionality
+   - Wishlist management
+   - Order placement and tracking
+   - User profile management
+   - Checkout process
+
+3. **Security & Authentication**
+   - Role-based access control (RBAC)
+   - Session management
+   - Password hashing with bcrypt
+   - Input sanitization and XSS protection
+
+### Tech Stack Used
+
+#### Backend
+- **Node.js** - Runtime environment
+- **Express.js** - Web framework
+- **MongoDB** - Database (via Mongoose ODM)
+- **EJS** - Template engine
+- **JWT** - Authentication tokens
+
+#### Frontend
+- **Bootstrap 5** - CSS framework
+- **jQuery** - JavaScript library
+- **Font Awesome** - Icons
+- **Chart.js** - Data visualization
+
+#### Key Libraries & Middleware
+- **bcryptjs** - Password hashing
+- **express-session** - Session management
+- **connect-flash** - Flash messages
+- **helmet** - Security headers
+- **express-rate-limit** - Rate limiting
+- **multer** - File uploads
+- **pdfkit** - PDF generation
+- **exceljs** - Excel export
+- **express-fileupload** - File handling
+
+### Folder Structure Explanation
+
+```
+├── config/          # Configuration files (database, environment)
+├── controllers/     # Business logic handlers (19 controllers)
+├── middleware/      # Custom middleware (auth, sanitize, etc.)
+├── models/         # Database schemas (8 models)
+├── public/         # Static assets (images, CSS, JS)
+├── routes/         # API route definitions (12 route files)
+├── scripts/        # Utility scripts and seeders
+├── utils/          # Helper functions
+└── views/          # EJS templates (51 view files)
+    ├── auth/       # Authentication pages
+    ├── layouts/    # Page templates
+    ├── user/       # Customer-facing pages
+    └── [admin modules]/ # Admin panel pages
+```
+
+---
+
+## 2. Step-by-Step Project Flow (Chronological Workflow)
+
+### User Workflow
+
+**Step 1: User visits homepage**
+- File: `controllers/userHomeController.js`
+- Function: `getHome()`
+- Purpose: Display featured products and categories
+- Why needed: To show available products to customers
+- Output: Rendered home page with product cards
+
+**Step 2: User browses products**
+- File: `controllers/userHomeController.js`
+- Function: `getProducts()`
+- Purpose: Fetch and filter products based on search criteria
+- Why needed: To allow users to find specific products
+- Output: Product listing page with filters applied
+
+**Step 3: User views product details**
+- File: `controllers/userProductController.js`
+- Function: `getProductDetails()`
+- Purpose: Show detailed product information
+- Why needed: To help users make purchase decisions
+- Output: Product detail page with specifications
+
+**Step 4: User adds to cart**
+- File: `controllers/cartController.js`
+- Function: `addToCart()`
+- Purpose: Add selected product to shopping cart
+- Why needed: To enable purchase of multiple items
+- Output: Updated cart with new item
+
+**Step 5: User manages cart**
+- File: `controllers/cartController.js`
+- Functions: `updateCartItem()`, `removeFromCart()`
+- Purpose: Modify cart quantities and remove items
+- Why needed: To allow cart customization before checkout
+- Output: Updated cart with modifications
+
+**Step 6: User proceeds to checkout**
+- File: `controllers/checkoutController.js`
+- Function: `getCheckout()`
+- Purpose: Display checkout form with order summary
+- Why needed: To collect shipping and payment information
+- Output: Checkout page with order details
+
+**Step 7: User places order**
+- File: `controllers/checkoutController.js`
+- Function: `processCheckout()`
+- Purpose: Process order and create order record
+- Why needed: To complete the purchase transaction
+- Output: Order confirmation and order ID
+
+### Admin Workflow
+
+**Step 1: Admin authentication**
+- File: `controllers/authController.js`
+- Function: `loginUser()`
+- Purpose: Verify admin credentials and create session
+- Why needed: To secure admin panel access
+- Output: Authenticated admin session
+
+**Step 2: Admin views dashboard**
+- File: `controllers/dashboardController.js`
+- Function: `getDashboard()`
+- Purpose: Display business statistics and recent activities
+- Why needed: To provide business overview
+- Output: Dashboard with charts and metrics
+
+**Step 3: Admin manages products**
+- File: `controllers/productController.js`
+- Functions: `getProducts()`, `createProduct()`, `updateProduct()`, `deleteProduct()`
+- Purpose: Complete CRUD operations for products
+- Why needed: To maintain product catalog
+- Output: Updated product database
+
+**Step 4: Admin handles stock operations**
+- File: `controllers/stockinController.js`, `stockoutController.js`
+- Functions: `createStockIn()`, `createStockOut()`
+- Purpose: Record stock movements and update quantities
+- Why needed: To track inventory changes
+- Output: Updated stock levels and transaction records
+
+**Step 5: Admin generates reports**
+- File: `controllers/statsController.js`
+- Functions: `getMonthlyStats()`, `exportData()`
+- Purpose: Create business reports and exports
+- Why needed: To provide business insights
+- Output: PDF/Excel reports with business data
+
+### Database Operations Flow
+
+**Step 1: Database Connection**
+- File: `config/db.js`
+- Function: `connectDB()`
+- Purpose: Establish MongoDB connection
+- Why needed: To enable database operations
+- Output: Active database connection
+
+**Step 2: Model Operations**
+- Files: `models/Product.js`, `models/User.js`, etc.
+- Functions: Mongoose CRUD operations
+- Purpose: Perform database operations
+- Why needed: To persist and retrieve data
+- Output: Database query results
+
+**Step 3: Data Validation**
+- Files: Model schemas with validation rules
+- Purpose: Ensure data integrity
+- Why needed: To prevent invalid data entry
+- Output: Validated database records
+
+---
+
+## 3. Function-by-Function Summary
+
+### Authentication Functions
+
+**loginUser()**
+- Where: `controllers/authController.js`
+- What it does: Authenticates user credentials and creates session
+- Why it exists: To secure system access
+- Inputs: Email, password
+- Output: User session or error message
+- Called by: Login form submission
+
+**registerCustomer()**
+- Where: `controllers/authController.js`
+- What it does: Creates new customer account with validation
+- Why it exists: To enable user registration
+- Inputs: Name, email, password, confirm password
+- Output: New user account or validation errors
+- Called by: Registration form submission
+
+### Product Management Functions
+
+**getProducts()**
+- Where: `controllers/productController.js`
+- What it does: Retrieves products with advanced filtering
+- Why it exists: To display filtered product listings
+- Inputs: Search, category, price range filters
+- Output: Filtered product array
+- Called by: Product listing pages
+
+**createProduct()**
+- Where: `controllers/productController.js`
+- What it does: Creates new product with image upload
+- Why it exists: To expand product catalog
+- Inputs: Product details, image file
+- Output: New product record
+- Called by: Admin product creation form
+
+### Cart Functions
+
+**addToCart()**
+- Where: `controllers/cartController.js`
+- What it does: Adds product to user cart (authenticated or guest)
+- Why it exists: To enable shopping cart functionality
+- Inputs: Product ID, quantity
+- Output: Updated cart
+- Called by: Add to cart buttons
+
+**getCart()**
+- Where: `controllers/cartController.js`
+- What it does: Retrieves user cart with product details
+- Why it exists: To display cart contents
+- Inputs: User ID or session ID
+- Output: Cart with populated product details
+- Called by: Cart page rendering
+
+### Stock Management Functions
+
+**createStockIn()**
+- Where: `controllers/stockinController.js`
+- What it does: Records stock addition and updates product quantity
+- Why it exists: To track inventory increases
+- Inputs: Product ID, quantity, date
+- Output: New stock transaction record
+- Called by: Stock in form submission
+
+**createStockOut()**
+- Where: `controllers/stockoutController.js`
+- What it does: Records stock removal and generates invoice
+- Why it exists: To track inventory decreases and sales
+- Inputs: Product ID, quantity, customer details
+- Output: Stock transaction record and PDF invoice
+- Called by: Stock out form submission
+
+### Middleware Functions
+
+**protect()**
+- Where: `middleware/auth.js`
+- What it does: Verifies user authentication
+- Why it exists: To protect protected routes
+- Inputs: Request, response, next
+- Output: Continues to next middleware or redirects
+- Called by: Protected route handlers
+
+**sanitize()**
+- Where: `middleware/sanitize.js`
+- What it does: Cleans user input to prevent XSS
+- Why it exists: To enhance security
+- Inputs: Request body, query params
+- Output: Sanitized data
+- Called by: All route handlers
+
+---
+
+## 4. Feature-to-Functionality Mapping
+
+| Feature | Files Used | Functions Used | How It Works |
+|---------|------------|----------------|-------------|
+| **Login** | `authController.js`, `auth.js` | `loginUser()`, `protect()` | Validates credentials against User model, creates session |
+| **Register** | `authController.js`, `auth.js` | `registerCustomer()` | Creates new User record with validation and password hashing |
+| **Product Browse** | `userHomeController.js`, `userRoutes.js` | `getProducts()`, `getHome()` | Fetches products from Product model with filtering |
+| **Product Search** | `userHomeController.js` | `getProducts()` with search params | Uses regex search on product name, color, material |
+| **Add to Cart** | `cartController.js`, `cart.js` | `addToCart()` | Creates/updates Cart document with product reference |
+| **View Cart** | `cartController.js`, `cart.js` | `getCart()` | Populates Cart items with Product details |
+| **Checkout** | `checkoutController.js`, `order.js` | `processCheckout()`, `validateCheckout()` | Creates Order record from Cart items |
+| **Product Upload** | `productController.js`, `product.js` | `createProduct()`, `uploadImage()` | Handles file upload, creates Product document |
+| **Stock Management** | `stockinController.js`, `stockoutController.js`, `transaction.js` | `createStockIn()`, `createStockOut()` | Updates Product quantity, creates Transaction records |
+| **Invoice Generation** | `stockoutController.js` | `generateInvoice()` | Uses PDFKit to create PDF invoice |
+| **User Management** | `adminController.js`, `user.js` | `getUsers()`, `updatePermissions()` | CRUD operations on User model with role management |
+| **Dashboard Analytics** | `dashboardController.js`, `statsController.js` | `getDashboard()`, `getMonthlyStats()` | Aggregates data from multiple models for charts |
+| **Category Management** | `categoryController.js`, `category.js` | `getCategories()`, `createCategory()` | CRUD operations on Category model |
+| **Wishlist** | `wishlistController.js`, `wishlist.js` | `addToWishlist()`, `getWishlist()` | Manages user wishlist with product references |
+
+---
+
+## 5. Why Certain Technologies Were Used
+
+### Node.js & Express.js
+- **Why chosen**: Node.js provides excellent I/O performance for database operations, Express.js offers minimal framework for rapid development
+- **Alternatives considered**: PHP/Laravel, Python/Django
+- **Reason for choice**: JavaScript ecosystem consistency, large NPM package availability, excellent for real-time applications
+
+### MongoDB with Mongoose
+- **Why chosen**: Flexible schema for varied product attributes, excellent for rapid prototyping
+- **Alternatives considered**: PostgreSQL, MySQL
+- **Reason for choice**: Product catalog has varying attributes (size, color, material), document structure fits naturally, easier scaling
+
+### EJS Template Engine
+- **Why chosen**: Simple syntax similar to HTML, good for server-side rendering
+- **Alternatives considered**: React, Vue.js, Handlebars
+- **Reason for choice**: Minimal learning curve, good SEO for product pages, faster initial page loads
+
+### Bootstrap 5
+- **Why chosen**: Comprehensive component library, responsive design out-of-the-box
+- **Alternatives considered**: Tailwind CSS, Material-UI
+- **Reason for choice**: Faster development, consistent design system, good documentation
+
+### JWT Authentication
+- **Why chosen**: Stateless authentication, secure token-based sessions
+- **Alternatives considered**: Session-based auth, OAuth
+- **Reason for choice**: Better for API scalability, no server-side session storage
+
+### bcryptjs for Passwords
+- **Why chosen**: Industry-standard password hashing, built-in salt generation
+- **Alternatives considered**: MD5, SHA-256 (without salt)
+- **Reason for choice**: Security best practices, resistance to rainbow table attacks
+
+### PDFKit for Invoicing
+- **Why chosen**: Pure JavaScript PDF generation, no external dependencies
+- **Alternatives considered**: Puppeteer, HTML-to-PDF services
+- **Reason for choice**: Server-side generation, no browser dependency, faster processing
+
+---
+
+## 6. Architecture Explanation
+
+### Frontend to Backend Flow
+```
+Client Browser → HTTP Request → Express Routes → Middleware → Controller → Model → MongoDB → Response → Client
+```
+
+### Request-Response Flow
+1. **Client Request**: User action triggers HTTP request
+2. **Route Matching**: Express router matches URL pattern
+3. **Middleware Chain**: Security, authentication, sanitization
+4. **Controller Logic**: Business logic execution
+5. **Database Query**: Mongoose ORM operations
+6. **Response Generation**: EJS template rendering or JSON response
+7. **Client Response**: HTML page or API response
+
+### Database Interaction Flow
+```
+Controller → Mongoose Model → MongoDB Query → Database Response → Model Instance → Controller Response
+```
+
+### Middleware Flow
+```
+Request → helmet() → rateLimit() → express.json() → sanitize() → session() → protect() → Route Handler
+```
+
+### MVC (Model-View-Controller) Flow
+```
+Model (Database Schema) ←→ Controller (Business Logic) ←→ View (EJS Template)
+     ↓                           ↓                           ↓
+ MongoDB                 Route Handlers               HTML Rendering
+```
+
+### Authentication Flow
+```
+Login Form → POST /auth/login → authController.loginUser() → User.matchPassword() → JWT Generation → Session Creation → Redirect
+```
+
+### Cart Flow (Guest vs Authenticated)
+```
+Guest: Session ID → Cart.find({sessionId}) → Temporary Cart
+Authenticated: User ID → Cart.find({user}) → Persistent Cart
+```
+
+---
+
+## 7. Possible Viva Questions with Answers
+
+### Basic Questions
+
+**Q1: Why did you choose this project?**
+A: This project addresses real business needs in inventory management, demonstrating full-stack development skills including database design, authentication, and business logic implementation.
+
+**Q2: Explain project workflow.**
+A: The project follows MVC architecture with Express.js routing requests to controllers, which interact with MongoDB models via Mongoose, and render responses using EJS templates.
+
+**Q3: What is the role of the backend?**
+A: Backend handles business logic, database operations, authentication, file uploads, PDF generation, and API endpoints for frontend consumption.
+
+**Q4: How many users can your system handle?**
+A: With proper scaling (load balancers, database indexing), it can handle thousands of concurrent users. Current implementation suitable for small to medium businesses.
+
+**Q5: What makes your project unique?**
+A: Comprehensive inventory management with dual-panel system (admin + customer), real-time stock tracking, automated invoicing, and role-based permissions.
+
+### Technical Questions
+
+**Q6: Why use middleware in Express?**
+A: Middleware provides modular processing of requests, enabling security, authentication, logging, and data transformation before reaching route handlers.
+
+**Q7: Difference between route and controller?**
+A: Routes define URL patterns and HTTP methods, controllers contain the actual business logic that executes when routes are matched.
+
+**Q8: Why use MongoDB over SQL databases?**
+A: MongoDB offers flexible schema for varied product attributes, easier scaling, and better performance for read-heavy operations typical in e-commerce.
+
+**Q9: How is authentication handled?**
+A: Using bcrypt for password hashing, express-session for session management, and role-based access control for permissions.
+
+**Q10: Explain API flow in your project.**
+A: Client sends HTTP request → Express router → middleware chain → controller method → database operation → response rendering.
+
+**Q11: Why use Mongoose?**
+A: Mongoose provides schema validation, middleware support, and convenient query building, making MongoDB operations more structured and reliable.
+
+**Q12: How do you handle file uploads?**
+A: Using multer middleware for handling multipart/form-data, storing files in public directory, and saving file paths in database.
+
+**Q13: What security measures have you implemented?**
+A: Helmet for security headers, rate limiting, input sanitization, password hashing, session management, and XSS protection.
+
+**Q14: How do you prevent SQL injection?**
+A: Using Mongoose ORM which automatically escapes queries, plus input sanitization middleware for additional protection.
+
+**Q15: Why use sessions instead of JWT for some operations?**
+A: Sessions provide server-side state management for cart operations, allowing guest users to maintain cart without authentication.
+
+### Code-Based Questions
+
+**Q16: What does this function do?**
+```javascript
+ProductSchema.pre('save', function(next) {
+  if (this.quantity <= 0) {
+    this.status = 'Out of Stock';
+  } else {
+    this.status = 'Available';
+  }
+  next();
+});
+```
+A: It's a Mongoose middleware that automatically updates product status based on quantity before saving to database.
+
+**Q17: Why is async/await used here?**
+A: To handle asynchronous database operations without callback hell, making code more readable and maintainable.
+
+**Q18: What does `populate()` do in Mongoose?**
+A: It replaces referenced document IDs with actual document data, enabling joins between collections (like cart items with product details).
+
+**Q19: Why use `req.flash()`?**
+A: To display temporary messages to users after form submissions, like success/error notifications that persist across redirects.
+
+**Q20: Explain this validation logic:**
+```javascript
+if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+  req.flash('error', 'Password must contain at least 1 special character');
+}
+```
+A: It uses regex to ensure password contains at least one special character for security requirements.
+
+### Scenario Questions
+
+**Q21: What if database connection fails?**
+A: Implement retry logic, display user-friendly error page, log errors for debugging, and provide fallback functionality where possible.
+
+**Q22: How would you scale this project?**
+A: Add database indexing, implement caching (Redis), use CDN for static assets, load balancing, and microservices architecture.
+
+**Q23: What if payment fails during checkout?**
+A: Current implementation uses simulation. In production, implement payment gateway integration with error handling, order status tracking, and retry mechanisms.
+
+**Q24: How would you add real-time notifications?**
+A: Implement WebSocket connections or Server-Sent Events for real-time stock updates, order status changes, and admin notifications.
+
+**Q25: What improvements can be added?**
+A: Mobile app, advanced analytics dashboard, API rate limiting per user, email notifications, inventory forecasting, and supplier management.
+
+**Q26: How do you handle concurrent stock updates?**
+A: Use MongoDB transactions and atomic operations to prevent race conditions when multiple users update stock simultaneously.
+
+**Q27: What if user uploads malicious file?**
+A: Implement file type validation, size limits, virus scanning, and store files outside web root with controlled access.
+
+**Q28: How do you ensure data consistency?**
+A: Use database transactions for multi-step operations, implement proper error handling, and validate data at model level.
+
+**Q29: What if user loses internet during checkout?**
+A: Save cart state in database, implement session recovery, and allow users to resume checkout process when connection is restored.
+
+**Q30: How do you handle large product catalogs?**
+A: Implement pagination, lazy loading, database indexing, search optimization, and caching for frequently accessed products.
+
+---
+
+## 8. Common Mistakes Team Members Should Avoid in Viva
+
+### Terminology Mistakes
+- **Don't say**: "I used SQL database" → **Say**: "I used MongoDB with Mongoose ODM"
+- **Don't say**: "I made a website" → **Say**: "I developed a full-stack web application"
+- **Don't say**: "I stored data in files" → **Say**: "I implemented persistent data storage using MongoDB"
+
+### Feature Claims to Avoid
+- **Don't claim**: "It's completely secure" → **Say**: "I implemented industry-standard security measures"
+- **Don't claim**: "It can handle unlimited users" → **Say**: "It's designed for small to medium business scale"
+- **Don't claim**: "Payment processing is fully functional" → **Say**: "Payment simulation is implemented, ready for payment gateway integration"
+
+### Limitations to Honestly Mention
+- **Payment Gateway**: Currently uses simulation, ready for Stripe/PayPal integration
+- **Scalability**: Suitable for small-to-medium businesses, would need optimization for enterprise scale
+- **Mobile App**: Web-responsive design, but no native mobile application
+- **Real-time Features**: No WebSocket implementation for live updates
+- **Testing**: Manual testing completed, automated testing could be expanded
+
+### How to Explain Unfinished Features
+- **Payment Simulation**: "I implemented the complete checkout flow with payment simulation to demonstrate the user experience. The architecture is ready for payment gateway integration."
+- **Admin Permissions**: "I implemented role-based access control with granular permissions that can be extended as business requirements grow."
+- **File Upload**: "I implemented secure file upload with validation. Production deployment would include additional security measures like virus scanning."
+
+### Technical Accuracy Points
+- **Correctly explain** MVC pattern, not just say "I used MVC"
+- **Understand** difference between authentication and authorization
+- **Know** why specific technologies were chosen over alternatives
+- **Explain** security measures, not just say "it's secure"
+
+---
+
+## 9. Quick Revision Sheet
+
+### Core Modules Used
+- **Authentication**: bcryptjs, express-session, JWT
+- **Database**: MongoDB, Mongoose ODM
+- **File Handling**: multer, express-fileupload
+- **Template Engine**: EJS with express-ejs-layouts
+- **Security**: helmet, express-rate-limit, input sanitization
+- **Reporting**: PDFKit, ExcelJS, Chart.js
+
+### Main Routes
+- `/auth/login` - Admin authentication
+- `/user/home` - Customer homepage
+- `/user/products` - Product browsing
+- `/user/cart` - Shopping cart
+- `/product` - Product management (admin)
+- `/stockin` - Stock addition
+- `/stockout` - Stock removal
+- `/inventory` - Inventory overview
+- `/stats` - Business analytics
+
+### Important Functions
+- `loginUser()` - Authentication logic
+- `getProducts()` - Product retrieval with filtering
+- `addToCart()` - Cart management
+- `createProduct()` - Product creation
+- `createStockIn()/createStockOut()` - Stock management
+- `generateInvoice()` - PDF invoice generation
+- `getDashboard()` - Admin dashboard data
+
+### Database Collections/Tables
+- **Users**: Authentication and role management
+- **Products**: Product catalog with attributes
+- **Categories**: Product categorization
+- **Carts**: Shopping cart data
+- **Orders**: Customer orders
+- **Transactions**: Stock movement records
+- **Wishlists**: Customer wishlists
+
+### Key Points to Remember Before Viva
+
+#### Technical Concepts
+- **MVC Architecture**: Models handle data, Views handle presentation, Controllers handle logic
+- **RESTful Design**: Proper HTTP methods (GET, POST, PUT, DELETE) for CRUD operations
+- **Authentication vs Authorization**: Authentication verifies identity, authorization controls access
+- **Session Management**: Server-side state for user interactions
+- **Database Indexing**: Important for query performance optimization
+
+#### Security Implementation
+- **Password Hashing**: bcrypt with salt rounds
+- **Input Validation**: Both client-side and server-side
+- **XSS Prevention**: Input sanitization and output encoding
+- **CSRF Protection**: Session tokens and form validation
+- **Rate Limiting**: Prevent brute force attacks
+
+#### Business Logic
+- **Stock Management**: Automatic status updates based on quantity
+- **Cart Persistence**: Works for both authenticated and guest users
+- **Role-Based Access**: Granular permissions for different user types
+- **Transaction Recording**: Complete audit trail for stock movements
+
+#### Performance Considerations
+- **Database Queries**: Efficient use of Mongoose queries
+- **File Uploads**: Proper handling and validation
+- **Caching Strategy**: Session-based cart caching
+- **Error Handling**: Comprehensive try-catch blocks
+
+#### Deployment Knowledge
+- **Environment Variables**: Secure configuration management
+- **Static Assets**: Proper serving and CDN considerations
+- **Database Connection**: Connection pooling and error handling
+- **Logging**: Error tracking and debugging information
+
+Remember: Focus on explaining **why** you made technical decisions, not just **what** you implemented. Be honest about limitations while demonstrating understanding of how to address them.

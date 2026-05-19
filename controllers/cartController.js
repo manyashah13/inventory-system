@@ -1,6 +1,10 @@
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 
+function getCartBadgeCount(cart) {
+  return cart && Array.isArray(cart.items) ? cart.items.length : 0;
+}
+
 // @desc    Get cart
 // @route   GET /user/cart
 // @access  Public
@@ -15,6 +19,17 @@ exports.getCart = async (req, res) => {
 
     let cart = await Cart.findOne(query)
       .populate('items.product');
+    
+    // If authenticated user and no cart found, check for session cart as fallback
+    if (req.user && !cart) {
+      const sessionCart = await Cart.findOne({ sessionId: req.sessionID }).populate('items.product');
+      if (sessionCart) {
+        sessionCart.user = req.user._id;
+        sessionCart.sessionId = undefined;
+        await sessionCart.save();
+        cart = sessionCart;
+      }
+    }
 
     if (!cart) {
       cart = {
@@ -22,13 +37,38 @@ exports.getCart = async (req, res) => {
         totalPrice: 0,
         totalItems: 0
       };
+    } else {
+      // Filter out items with deleted products
+      const validItems = cart.items.filter(item => item.product !== null);
+      
+      if (validItems.length < cart.items.length) {
+        // Some products were deleted, update the cart
+        cart.items = validItems;
+        // Recalculate totals
+        cart.totalPrice = 0;
+        cart.totalItems = 0;
+        cart.items.forEach(item => {
+          cart.totalPrice += item.price * item.quantity;
+          cart.totalItems += item.quantity;
+        });
+        await cart.save();
+      }
     }
+
+    // Calculate shipping charge based on cart total
+    const subtotal = cart.totalPrice || 0;
+    const shippingCharge = subtotal >= 999 ? 0 : 99;
+    const totalAmount = subtotal + shippingCharge;
 
     res.render('user/cart', {
       layout: 'layouts/userLayout',
       title: 'Shopping Cart',
       cart: cart,
-      cartCount: cart.totalItems,
+      subtotal: subtotal,
+      shippingCharge: shippingCharge,
+      totalAmount: totalAmount,
+      cartCount: getCartBadgeCount(cart),
+      isLoggedIn: !!req.user,
       user: req.user
     });
   } catch (error) {
@@ -65,7 +105,7 @@ exports.addToCart = async (req, res) => {
     if (product.quantity < qtyInput) {
       return res.status(400).json({
         success: false,
-        message: `Only ${product.quantity} items available`
+        message: 'Requested quantity is not available right now'
       });
     }
 
@@ -97,7 +137,7 @@ exports.addToCart = async (req, res) => {
       cart.items.push({
         product: productId,
         quantity: qtyInput,
-        price: product.sellingPrice
+        price: product.costPrice
       });
     }
 
@@ -153,7 +193,7 @@ exports.updateCartItem = async (req, res) => {
     if (!product || product.quantity < qtyInput) {
       return res.status(400).json({
         success: false,
-        message: `Only ${product.quantity} items available`
+        message: 'Requested quantity is not available right now'
       });
     }
 
@@ -186,9 +226,17 @@ exports.removeFromCart = async (req, res) => {
       query.sessionId = req.sessionID;
     }
 
-    const cart = await Cart.findOne(query);
+    let cart = await Cart.findOne(query);
 
-    if (!cart) {
+    // also fallback for session vs user cart state
+    if ((!cart || cart.items.length === 0) && req.sessionID) {
+      const sessionCart = await Cart.findOne({ sessionId: req.sessionID });
+      if (sessionCart && sessionCart.items.length > 0) {
+        cart = sessionCart;
+      }
+    }
+
+    if (!cart || cart.items.length === 0) {
       return res.status(404).json({ success: false, message: 'Cart not found' });
     }
 
@@ -244,7 +292,7 @@ exports.getCartCount = async (req, res) => {
     }
 
     const cart = await Cart.findOne(query);
-    const count = cart ? cart.totalItems : 0;
+    const count = getCartBadgeCount(cart);
 
     res.json({
       success: true,
@@ -255,3 +303,4 @@ exports.getCartCount = async (req, res) => {
     res.status(500).json({ success: false, message: 'Error getting cart count' });
   }
 };
+

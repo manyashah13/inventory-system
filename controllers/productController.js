@@ -127,6 +127,18 @@ exports.addProduct = async (req, res) => {
   try {
     const { name, category, size, color, costPrice, sellingPrice, quantity, stockInDate } = req.body;
     
+    // Check if a product with same category, size, and color already exists
+    const existingProduct = await Product.findOne({ 
+      category: category,
+      size: size,
+      color: color 
+    });
+    
+    if (existingProduct) {
+      req.flash('error', `Product with ${color} color, ${size} size already exists in this category. Please use different size or color, or edit the existing product.`);
+      return res.redirect('/product/add');
+    }
+    
     // Determine image path: uploaded > color match > default
     let image = '/img/default-product.png';
 
